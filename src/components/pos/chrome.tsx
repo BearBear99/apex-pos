@@ -16,7 +16,7 @@ import type { ItemIcon, Lang } from "@/lib/pos/model";
 import { t, type CopyKey } from "@/lib/pos/model";
 
 export function Wordmark({ className }: { className?: string }) {
-  return <img src="/apex-logo.jpg" alt="Apex POS" className={cn("block h-10 w-auto max-w-full object-contain", className)} />;
+  return <img src="/apex-logo.png" alt="Apex POS" className={cn("block h-10 w-auto max-w-full object-contain", className)} />;
 }
 
 const ICONS: Record<ItemIcon, LucideIcon> = {
