@@ -1,0 +1,263 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import {
+  defaultTables,
+  seedCatalog,
+  seedSales,
+  sizedPrice,
+  type CartLine,
+  type Category,
+  type FloorTable,
+  type Lang,
+  type MenuItem,
+  type PayMethod,
+  type Sale,
+  type Service,
+  type Size,
+  type Staff,
+} from "@/lib/pos/model";
+
+const catalog = seedCatalog();
+
+export type PosState = {
+  setupDone: boolean;
+  storeName: string;
+  address: string;
+  accent: string;
+  lang: Lang;
+  logo?: string;
+  staff: Staff[];
+  categories: Category[];
+  items: MenuItem[];
+  tables: FloorTable[];
+  sales: Sale[];
+  serial: number;
+  sessionId: string | null;
+  service: Service;
+  tableId: string | null;
+  cart: CartLine[];
+  cartOpenedAt: number | null;
+  createManager: (input: { name: string; id: string; pin: string; storeName: string }) => boolean;
+  addStaff: (input: { name: string; id: string; pin: string }) => "ok" | "short" | "taken";
+  removeStaff: (id: string) => void;
+  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo">>) => void;
+  signIn: (id: string, pin: string) => boolean;
+  signOut: () => void;
+  setService: (service: Service) => void;
+  setTable: (id: string) => void;
+  addToCart: (itemId: string) => void;
+  changeQty: (key: string, delta: number) => void;
+  cycleSize: (key: string) => void;
+  clearCart: () => void;
+  checkout: (method: PayMethod) => Sale | null;
+  reprint: (id: string) => void;
+  saveItem: (item: MenuItem, isNew: boolean) => void;
+  deleteItem: (id: string) => void;
+  addCategory: (nameEn: string, nameZh: string) => void;
+  moveTable: (id: string, x: number, y: number) => void;
+  renameTable: (id: string, name: string) => void;
+  addTable: () => void;
+  removeTable: (id: string) => void;
+  clearSamples: () => void;
+};
+
+export const usePos = create<PosState>()(
+  persist(
+    (set, get) => ({
+      setupDone: false,
+      storeName: "Brew and Brew",
+      address: "G03/21 Challis St, Dickson ACT 2602",
+      accent: "#2563eb",
+      lang: "en",
+      staff: [],
+      categories: catalog.categories,
+      items: catalog.items,
+      tables: defaultTables(),
+      sales: seedSales(catalog.items),
+      serial: 8746,
+      sessionId: null,
+      service: "dine",
+      tableId: "t1",
+      cart: [],
+      cartOpenedAt: null,
+      createManager: ({ name, id, pin, storeName }) => {
+        const staffId = id.trim();
+        const password = pin.trim();
+        if (staffId.length < 3 || password.length < 4 || get().staff.some((s) => s.role === "manager")) return false;
+        set({
+          staff: [{ id: staffId, name: name.trim() || "Manager", pin: password, role: "manager" }],
+          setupDone: true,
+          sessionId: staffId,
+          storeName: storeName.trim() || get().storeName,
+        });
+        return true;
+      },
+      addStaff: ({ name, id, pin }) => {
+        const staffId = id.trim();
+        const password = pin.trim();
+        if (staffId.length < 3 || password.length < 4) return "short";
+        if (get().staff.some((s) => s.id === staffId)) return "taken";
+        set({
+          staff: [...get().staff, { id: staffId, name: name.trim() || staffId, pin: password, role: "cashier" }],
+        });
+        return "ok";
+      },
+      removeStaff: (id) => {
+        const current = get();
+        if (current.sessionId === id) return;
+        const target = current.staff.find((s) => s.id === id);
+        if (!target) return;
+        const managers = current.staff.filter((s) => s.role === "manager");
+        if (target.role === "manager" && managers.length <= 1) return;
+        set({ staff: current.staff.filter((s) => s.id !== id) });
+      },
+      updateSettings: (patch) => set(patch),
+      signIn: (id, pin) => {
+        const staff = get().staff.find((s) => s.id === id && s.pin === pin);
+        if (!staff) return false;
+        set({ sessionId: staff.id });
+        return true;
+      },
+      signOut: () => set({ sessionId: null, cart: [], cartOpenedAt: null }),
+      setService: (service) => set({ service }),
+      setTable: (id) => set({ tableId: id, service: "dine" }),
+      addToCart: (itemId) => {
+        const item = get().items.find((i) => i.id === itemId);
+        if (!item) return;
+        const drink = item.categoryId === "drinks" || item.icon === "soda" || item.icon === "coffee";
+        const size: Size | undefined = drink ? "M" : undefined;
+        const key = `${item.id}:${size ?? "-"}`;
+        const cart = get().cart.slice();
+        const found = cart.find((l) => l.key === key);
+        if (found) found.qty += 1;
+        else
+          cart.push({
+            key,
+            itemId: item.id,
+            nameEn: item.nameEn,
+            nameZh: item.nameZh,
+            size,
+            unit: size ? sizedPrice(item.price, size) : item.price,
+            qty: 1,
+          });
+        set({ cart, cartOpenedAt: get().cartOpenedAt ?? Date.now() });
+      },
+      changeQty: (key, delta) => {
+        const cart = get()
+          .cart.map((l) => (l.key === key ? { ...l, qty: l.qty + delta } : l))
+          .filter((l) => l.qty > 0);
+        set({ cart, cartOpenedAt: cart.length ? get().cartOpenedAt : null });
+      },
+      cycleSize: (key) => {
+        const order: Size[] = ["S", "M", "L"];
+        const cart = get().cart.map((line) => {
+          if (line.key !== key || !line.size) return line;
+          const item = get().items.find((i) => i.id === line.itemId);
+          if (!item) return line;
+          const next = order[(order.indexOf(line.size) + 1) % order.length] ?? "M";
+          const nextKey = `${line.itemId}:${next}`;
+          return { ...line, size: next, key: nextKey, unit: sizedPrice(item.price, next) };
+        });
+        const merged: CartLine[] = [];
+        for (const line of cart) {
+          const hit = merged.find((m) => m.key === line.key);
+          if (hit) hit.qty += line.qty;
+          else merged.push({ ...line });
+        }
+        set({ cart: merged });
+      },
+      clearCart: () => set({ cart: [], cartOpenedAt: null }),
+      checkout: (method) => {
+        const s = get();
+        if (!s.cart.length || !s.sessionId) return null;
+        const staff = s.staff.find((x) => x.id === s.sessionId);
+        const serial = s.serial + 1;
+        const total = +s.cart.reduce((sum, l) => sum + l.unit * l.qty, 0).toFixed(2);
+        const table = s.tables.find((tb) => tb.id === s.tableId);
+        const sale: Sale = {
+          id: crypto.randomUUID(),
+          at: Date.now(),
+          openedAt: s.cartOpenedAt ?? Date.now(),
+          total,
+          method,
+          lines: s.cart,
+          cashier: staff?.name ?? "Staff",
+          service: s.service,
+          table: s.service === "dine" ? table?.name : undefined,
+          serial,
+          chk: `${String(serial).padStart(5, "0")}/1`,
+          prints: 1,
+        };
+        set({ sales: [sale, ...s.sales].slice(0, 2500), serial, cart: [], cartOpenedAt: null });
+        return sale;
+      },
+      reprint: (id) =>
+        set({
+          sales: get().sales.map((s) => (s.id === id ? { ...s, prints: s.prints + 1 } : s)),
+        }),
+      saveItem: (item, isNew) => {
+        const items = get().items.slice();
+        const idx = items.findIndex((i) => i.id === item.id);
+        if (idx >= 0) items[idx] = item;
+        else if (isNew) items.push(item);
+        const cart = get().cart.map((line) => {
+          if (line.itemId !== item.id) return line;
+          return {
+            ...line,
+            nameEn: item.nameEn,
+            nameZh: item.nameZh,
+            unit: line.size ? sizedPrice(item.price, line.size) : item.price,
+          };
+        });
+        set({ items, cart });
+      },
+      deleteItem: (id) =>
+        set({
+          items: get().items.filter((i) => i.id !== id),
+          cart: get().cart.filter((l) => l.itemId !== id),
+        }),
+      addCategory: (nameEn, nameZh) => {
+        const name = nameEn.trim();
+        if (!name) return;
+        const palette = ["#2563eb", "#0f766e", "#d97706", "#db2777", "#7c3aed"];
+        const color = palette[get().categories.length % palette.length] ?? "#2563eb";
+        set({
+          categories: [
+            ...get().categories,
+            { id: crypto.randomUUID(), nameEn: name, nameZh: nameZh.trim() || name, color },
+          ],
+        });
+      },
+      moveTable: (id, x, y) =>
+        set({
+          tables: get().tables.map((tb) => (tb.id === id ? { ...tb, x, y } : tb)),
+        }),
+      renameTable: (id, name) =>
+        set({
+          tables: get().tables.map((tb) => (tb.id === id ? { ...tb, name: name.trim() || tb.name } : tb)),
+        }),
+      addTable: () => {
+        const n = get().tables.length + 1;
+        set({
+          tables: [
+            ...get().tables,
+            { id: crypto.randomUUID(), name: `T${n}`, x: 18 + (n % 4) * 20, y: 30 + (n % 3) * 18 },
+          ],
+        });
+      },
+      removeTable: (id) => {
+        const tables = get().tables.filter((tb) => tb.id !== id);
+        set({
+          tables,
+          tableId: get().tableId === id ? (tables[0]?.id ?? null) : get().tableId,
+        });
+      },
+      clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
+    }),
+    { name: "apex-pos-v2", skipHydration: true },
+  ),
+);
+
+export function currentStaff(state: PosState) {
+  return state.staff.find((s) => s.id === state.sessionId) ?? null;
+}

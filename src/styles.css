@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f172a;
+  --color-on-ink: #ffffff;
+  --color-paper: #f4f6f8;
+  --color-card: #ffffff;
+  --color-line: #e6ebf2;
+  --color-muted: #64748b;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility bg-accent-soft {
+  background-color: color-mix(in srgb, var(--color-accent) 12%, white);
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input,
+  button,
+  select {
+    font: inherit;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receipt-print,
+  #receipt-print * {
+    visibility: visible;
+  }
+  #receipt-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    background: white;
+    color: black;
+  }
+}

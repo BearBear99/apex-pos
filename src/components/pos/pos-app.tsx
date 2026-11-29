@@ -1,0 +1,235 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { Check, LogOut } from "lucide-react";
+import { Toaster, toast } from "sonner";
+import { cn } from "@/lib/cn";
+import { ACCENTS, fileToDataUrl, t, type Sale } from "@/lib/pos/model";
+import { currentStaff, usePos } from "@/lib/pos/store";
+import { BottomNav, Field, SideNav, type TabId, Wordmark } from "@/components/pos/chrome";
+import { MenuView } from "@/components/pos/catalog";
+import { OrderView, ReceiptSheet, Ticket } from "@/components/pos/counter";
+import { FloorView } from "@/components/pos/floor";
+import { BootScreen, Login, Setup, Welcome } from "@/components/pos/gate";
+import { SalesView } from "@/components/pos/insights";
+
+export function PosApp() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    void Promise.resolve(usePos.persist.rehydrate()).finally(() => setReady(true));
+  }, []);
+  if (!ready) return <BootScreen />;
+  return <Ready />;
+}
+
+function Ready() {
+  const setupDone = usePos((s) => s.setupDone);
+  const sessionId = usePos((s) => s.sessionId);
+  const accent = usePos((s) => s.accent);
+  const [phase, setPhase] = useState<"welcome" | "setup">("welcome");
+
+  return (
+    <div className="h-dvh overflow-hidden bg-paper text-ink" style={{ "--color-accent": accent } as CSSProperties}>
+      <Toaster position="top-center" />
+      {!setupDone && phase === "welcome" ? <Welcome onNext={() => setPhase("setup")} /> : null}
+      {!setupDone && phase === "setup" ? <Setup /> : null}
+      {setupDone && !sessionId ? <Login /> : null}
+      {setupDone && sessionId ? <Workspace /> : null}
+    </div>
+  );
+}
+
+function Workspace() {
+  const lang = usePos((s) => s.lang);
+  const [tab, setTab] = useState<TabId>("order");
+  const [payOpen, setPayOpen] = useState(false);
+  const [receipt, setReceipt] = useState<Sale | null>(null);
+  const [drawer, setDrawer] = useState(false);
+
+  function pay(method: "cash" | "card") {
+    const sale = usePos.getState().checkout(method);
+    if (!sale) return;
+    setPayOpen(false);
+    setReceipt(sale);
+    if (method === "cash") {
+      setDrawer(true);
+      toast(t(usePos.getState().lang, "drawer"));
+      window.setTimeout(() => setDrawer(false), 2200);
+    }
+  }
+
+  return (
+    <div className="flex h-full">
+      <SideNav tab={tab} setTab={setTab} lang={lang} />
+      <main className="min-w-0 flex-1">
+        {tab === "order" ? <OrderView onPay={() => setPayOpen(true)} /> : null}
+        {tab === "tables" ? <FloorView /> : null}
+        {tab === "sales" ? <SalesView /> : null}
+        {tab === "menu" ? <MenuView /> : null}
+        {tab === "settings" ? <SettingsView /> : null}
+      </main>
+      {tab === "order" ? (
+        <aside className="hidden w-80 shrink-0 border-l border-line lg:block">
+          <Ticket onCheckout={pay} />
+        </aside>
+      ) : null}
+      <BottomNav tab={tab} setTab={setTab} lang={lang} />
+      {payOpen ? (
+        <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={() => setPayOpen(false)}>
+          <div className="absolute inset-x-0 bottom-0 h-[82dvh] overflow-hidden rounded-t-3xl bg-card" onClick={(e) => e.stopPropagation()}>
+            <Ticket onCheckout={pay} />
+          </div>
+        </div>
+      ) : null}
+      {receipt ? <ReceiptSheet sale={receipt} onClose={() => setReceipt(null)} /> : null}
+      {drawer ? (
+        <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4">
+          <div className="rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-on-ink shadow-lg">{t(lang, "drawer")}</div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SettingsView() {
+  const lang = usePos((s) => s.lang);
+  const storeName = usePos((s) => s.storeName);
+  const address = usePos((s) => s.address);
+  const accent = usePos((s) => s.accent);
+  const logo = usePos((s) => s.logo);
+  const update = usePos((s) => s.updateSettings);
+  const signOut = usePos((s) => s.signOut);
+  const staff = usePos((s) => currentStaff(s));
+
+  return (
+    <div className="h-full overflow-y-auto px-4 pt-4 pb-28 lg:pb-6">
+      <h1 className="text-xl font-extrabold">{t(lang, "settings")}</h1>
+      <div className="mt-4 flex items-center gap-3">
+        <span className="grid size-14 place-items-center overflow-hidden rounded-2xl border border-line bg-card">
+          {logo ? <img src={logo} alt="" className="size-full object-cover" /> : <Wordmark className="h-8" />}
+        </span>
+        <div>
+          <p className="font-extrabold">{staff?.name}</p>
+          <p className="text-sm text-muted">{staff?.role === "manager" ? t(lang, "roleManager") : t(lang, "roleCashier")}</p>
+        </div>
+      </div>
+      <div className="mt-5 flex max-w-lg flex-col gap-4">
+        <Field label={t(lang, "storeName")} value={storeName} onChange={(storeName) => update({ storeName })} />
+        <Field label={t(lang, "address")} value={address} onChange={(address) => update({ address })} />
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "language")}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {(["en", "zh"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => update({ lang: code })}
+                className={cn(
+                  "h-12 rounded-xl border text-sm font-semibold",
+                  lang === code ? "border-accent bg-accent text-on-accent" : "border-line bg-card",
+                )}
+              >
+                {code === "en" ? "English" : "繁體中文"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "accent")}</span>
+          <div className="flex gap-3">
+            {ACCENTS.map((swatch) => (
+              <button
+                key={swatch.id}
+                type="button"
+                aria-label={swatch.id}
+                onClick={() => update({ accent: swatch.hex })}
+                className="grid size-11 place-items-center rounded-full"
+                style={{ background: swatch.hex }}
+              >
+                {accent === swatch.hex ? <Check className="size-5 text-on-accent" /> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="inline-flex h-12 w-fit cursor-pointer items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold">
+          {t(lang, "uploadLogo")}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              void fileToDataUrl(file, 240).then((next) => update({ logo: next })).catch(() => undefined);
+            }}
+          />
+        </label>
+        {staff?.role === "manager" ? <StaffPanel /> : null}
+        <div className="rounded-2xl border border-line bg-card px-4 py-3">
+          <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>
+          <p className="text-sm text-muted">{t(lang, "eftposHint")}</p>
+        </div>
+        <button type="button" onClick={signOut} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-sm font-semibold text-on-ink">
+          <LogOut className="size-4" />
+          {t(lang, "signOut")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StaffPanel() {
+  const lang = usePos((s) => s.lang);
+  const people = usePos((s) => s.staff);
+  const addStaff = usePos((s) => s.addStaff);
+  const removeStaff = usePos((s) => s.removeStaff);
+  const sessionId = usePos((s) => s.sessionId);
+  const [name, setName] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [pin, setPin] = useState("");
+  const [note, setNote] = useState<"ok" | "short" | "taken" | null>(null);
+
+  return (
+    <div className="rounded-2xl border border-line bg-card p-4">
+      <h2 className="text-base font-extrabold">{t(lang, "staffList")}</h2>
+      <ul className="mt-3 flex flex-col gap-2">
+        {people.map((person) => (
+          <li key={person.id} className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              <span className="font-semibold">{person.name}</span>
+              <span className="text-muted"> · {person.id}</span>
+            </span>
+            {person.id !== sessionId ? (
+              <button type="button" onClick={() => removeStaff(person.id)} className="h-10 rounded-lg border border-line px-3 font-semibold">
+                {t(lang, "remove")}
+              </button>
+            ) : (
+              <span className="text-xs font-semibold text-accent">{t(lang, "roleManager")}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form
+        className="mt-4 flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const result = addStaff({ name, id: staffId, pin });
+          setNote(result);
+          if (result === "ok") {
+            setName("");
+            setStaffId("");
+            setPin("");
+          }
+        }}
+      >
+        <Field label={t(lang, "yourName")} value={name} onChange={setName} />
+        <Field label={t(lang, "enterId")} value={staffId} onChange={(value) => setStaffId(value.replace(/\D/g, "").slice(0, 6))} />
+        <Field label={t(lang, "password")} value={pin} onChange={(value) => setPin(value.replace(/\D/g, "").slice(0, 6))} />
+        {note === "short" ? <p className="text-sm font-semibold text-accent">{t(lang, "pinShort")}</p> : null}
+        {note === "taken" ? <p className="text-sm font-semibold text-accent">{t(lang, "idTaken")}</p> : null}
+        {note === "ok" ? <p className="text-sm font-semibold text-accent">{t(lang, "staffAdded")}</p> : null}
+        <button type="submit" className="h-12 rounded-xl bg-accent text-sm font-semibold text-on-accent">
+          {t(lang, "addStaff")}
+        </button>
+      </form>
+    </div>
+  );
+}
