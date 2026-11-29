@@ -1,17 +1,17 @@
 # Apex POS
 
-Cafe point of sale. English and Traditional Chinese. Runs in the browser.
+Cafe point of sale. English and Traditional Chinese.
 
-## Download
+## Open on Windows
 
-Clone this repository, then:
+1. Install [Node.js LTS](https://nodejs.org/en/download) once.
+2. Unzip this folder.
+3. Double-click `放到桌面.bat`. A desktop icon named Apex POS appears, using the Apex POS logo.
+4. Double-click that icon. The browser opens the till.
 
-```bash
-npm install
-npm run dev
-```
+Or double-click `Open Apex POS.bat` in this folder.
 
-Open the address printed in the terminal.
+Do not open `src`, `package.json`, or the other files. Those are the program, not the screen.
 
 ## First open
 
