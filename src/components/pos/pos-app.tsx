@@ -25,12 +25,13 @@ function Ready() {
   const sessionId = usePos((s) => s.sessionId);
   const accent = usePos((s) => s.accent);
   const [phase, setPhase] = useState<"welcome" | "setup">("welcome");
+  const [email, setEmail] = useState("");
 
   return (
     <div className="h-dvh overflow-hidden bg-paper text-ink" style={{ "--color-accent": accent } as CSSProperties}>
       <Toaster position="top-center" />
-      {!setupDone && phase === "welcome" ? <Welcome onNext={() => setPhase("setup")} /> : null}
-      {!setupDone && phase === "setup" ? <Setup /> : null}
+      {!setupDone && phase === "welcome" ? <Welcome onNext={(next) => { setEmail(next); setPhase("setup"); }} /> : null}
+      {!setupDone && phase === "setup" ? <Setup email={email} /> : null}
       {setupDone && !sessionId ? <Login onBack={() => usePos.getState().resetShop()} /> : null}
       {setupDone && sessionId ? <Workspace /> : null}
     </div>

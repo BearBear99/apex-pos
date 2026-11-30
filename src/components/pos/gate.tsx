@@ -13,11 +13,12 @@ export function BootScreen() {
   );
 }
 
-export function Welcome({ onNext }: { onNext: () => void }) {
+export function Welcome({ onNext }: { onNext: (email: string) => void }) {
   const lang = usePos((s) => s.lang);
   const setLang = usePos((s) => s.updateSettings);
   const full = t(lang, "welcome");
   const [shown, setShown] = useState("");
+  const [email, setEmail] = useState("");
   const [install, setInstall] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -54,9 +55,10 @@ export function Welcome({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-card px-6 py-8">
-      <div className="flex items-center justify-between">
-        <Wordmark />
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-card px-6 py-8">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/10 via-transparent to-transparent" />
+      <div className="relative flex items-center justify-between">
+        <Wordmark className="motion-safe:animate-[fade_0.6s_ease]" />
         <div className="flex rounded-xl border border-line p-1 text-xs font-semibold">
           {(["en", "zh"] as const).map((code) => (
             <button
@@ -70,19 +72,32 @@ export function Welcome({ onNext }: { onNext: () => void }) {
           ))}
         </div>
       </div>
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
+      <div className="relative flex flex-1 flex-col items-center justify-center text-center">
         <h1 className="max-w-xl text-balance text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
           {shown}
           <span className="ml-1 inline-block h-8 w-0.5 translate-y-1 bg-accent motion-safe:animate-pulse sm:h-12" />
         </h1>
         <p className="mt-4 max-w-md text-base text-muted sm:text-lg">{t(lang, "tagline")}</p>
-        <button
-          type="button"
-          onClick={onNext}
-          className="mt-8 h-12 w-full max-w-xs rounded-xl bg-accent text-base font-semibold text-on-accent"
+        <form
+          className="mt-8 flex w-full max-w-xs flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!email.includes("@")) return;
+            onNext(email.trim());
+          }}
         >
-          {t(lang, "start")}
-        </button>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email"
+            className="h-12 rounded-xl border border-line bg-card px-3 text-center text-base outline-none focus:border-accent"
+          />
+          <button type="submit" className="h-12 rounded-xl bg-accent text-base font-semibold text-on-accent transition active:scale-[0.98]">
+            {t(lang, "start")}
+          </button>
+        </form>
         <button
           type="button"
           onClick={download}
@@ -92,7 +107,7 @@ export function Welcome({ onNext }: { onNext: () => void }) {
           {lang === "zh" ? "下載 App" : "Download app"}
         </button>
       </div>
-      <p className="text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
+      <p className="relative text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
     </div>
   );
 }
@@ -101,7 +116,7 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
-export function Setup() {
+export function Setup({ email }: { email: string }) {
   const createManager = usePos((s) => s.createManager);
   const signIn = usePos((s) => s.signIn);
   const update = usePos((s) => s.updateSettings);
@@ -152,7 +167,7 @@ export function Setup() {
               setError(true);
               return;
             }
-            update({ email, reportOn: report, reportTime });
+            update({ email: emailValue, reportOn: report, reportTime });
           }}
         >
           {mode === "create" ? (
@@ -169,7 +184,7 @@ export function Setup() {
           ) : null}
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+            <input type="email" value={emailValue} readOnly className="h-12 w-full rounded-xl border border-line bg-paper px-3 text-base text-muted outline-none" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "enterId")}</span>
