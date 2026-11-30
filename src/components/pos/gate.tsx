@@ -53,17 +53,20 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
     }
     const launcher = [
       "@echo off",
-      "start \"\" msedge --app=https://apex-pos-six.vercel.app",
-      "if errorlevel 1 start \"\" chrome --app=https://apex-pos-six.vercel.app",
+      "set DIR=%USERPROFILE%\\ApexPOS",
+      "mkdir \"%DIR%\" 2>nul",
+      "curl -L -o \"%DIR%\\Apex-POS.ico\" https://apex-pos-six.vercel.app/Apex-POS.ico",
+      "powershell -NoProfile -Command \"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%USERPROFILE%\\Desktop\\Apex POS.lnk'); $s.TargetPath='msedge'; $s.Arguments='--app=https://apex-pos-six.vercel.app'; $s.IconLocation='%DIR%\\Apex-POS.ico'; $s.Save()\"",
+      "start \"\" \"%USERPROFILE%\\Desktop\\Apex POS.lnk\"",
     ].join("\r\n");
     const blob = new Blob([launcher], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Apex POS.bat";
+    a.download = "Install Apex POS.bat";
     a.click();
     URL.revokeObjectURL(url);
-    setHint(lang === "zh" ? "已下載。雙擊 Apex POS.bat，就會開成 App。之後可以釘上工作列。" : "Downloaded. Double-click Apex POS.bat to open as an app. Then pin it.");
+    setHint(lang === "zh" ? "已下載。雙擊 Install Apex POS.bat，桌面會有帶圖示嘅 Apex POS。" : "Downloaded. Double-click Install Apex POS.bat. A desktop icon will appear.");
   }
 
   return (
