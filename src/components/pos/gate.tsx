@@ -13,7 +13,92 @@ export function BootScreen() {
   );
 }
 
-export function Welcome({ onNext }: { onNext: (email: string, mode: "create" | "login") => void }) {
+export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void }) {
+  const lang = usePos((s) => s.lang);
+  const setLang = usePos((s) => s.updateSettings);
+  const full = t(lang, "welcome");
+  const [shown, setShown] = useState("");
+  const [hint, setHint] = useState("");
+  const [install, setInstall] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setShown(full);
+      return;
+    }
+    setShown("");
+    let i = 0;
+    const timer = window.setInterval(() => {
+      i += 1;
+      setShown(full.slice(0, i));
+      if (i >= full.length) window.clearInterval(timer);
+    }, 55);
+    return () => window.clearInterval(timer);
+  }, [full]);
+
+  useEffect(() => {
+    function onPrompt(e: Event) {
+      e.preventDefault();
+      setInstall(e as BeforeInstallPromptEvent);
+    }
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+
+  async function download() {
+    if (install) {
+      await install.prompt();
+      return;
+    }
+    setHint(lang === "zh" ? "右上角三點 → 更多工具 → 建立捷徑 → 勾選開啟為視窗" : "Menu → More tools → Create shortcut → Open as window");
+  }
+
+  return (
+    <div className="relative flex h-dvh flex-col overflow-hidden px-6 py-8" style={{ background: "linear-gradient(180deg, #ffffff 0%, #eef4ff 55%, #dbe7ff 100%)" }}>
+      <div className="relative flex items-center justify-between">
+        <Wordmark />
+        <div className="flex rounded-xl border border-line bg-card p-1 text-xs font-semibold">
+          {(["en", "zh"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setLang({ lang: code })}
+              className={cn("h-8 rounded-lg px-2", lang === code ? "bg-accent text-on-accent" : "text-muted")}
+            >
+              {code === "en" ? "EN" : "繁"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="relative flex flex-1 flex-col items-center justify-center text-center">
+        <h1 className="max-w-xl text-balance text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
+          {shown}
+          <span className="ml-1 inline-block h-8 w-0.5 translate-y-1 bg-accent motion-safe:animate-pulse sm:h-12" />
+        </h1>
+        <p className="mt-4 max-w-md text-base text-muted sm:text-lg">{t(lang, "tagline")}</p>
+        <div className="mt-8 grid w-full max-w-sm grid-cols-2 gap-2">
+          <button type="button" onClick={() => onNext("create")} className="h-12 rounded-xl bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98]">
+            {t(lang, "start")}
+          </button>
+          <button type="button" onClick={() => onNext("login")} className="h-12 rounded-xl border border-line bg-card text-sm font-semibold transition active:scale-[0.98]">
+            {lang === "zh" ? "登入" : "Sign in"}
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={download}
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold"
+        >
+          <Download className="size-4" />
+          {lang === "zh" ? "下載 App" : "Download app"}
+        </button>
+        {hint ? <p className="mt-2 max-w-xs text-xs text-muted">{hint}</p> : null}
+      </div>
+      <p className="relative text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
+    </div>
+  );
+}
   const lang = usePos((s) => s.lang);
   const setLang = usePos((s) => s.updateSettings);
   const full = t(lang, "welcome");
