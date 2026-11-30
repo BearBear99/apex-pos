@@ -50,8 +50,9 @@ export type PosState = {
   signOut: () => void;
   setService: (service: Service) => void;
   setTable: (id: string) => void;
-  addToCart: (itemId: string) => void;
+  addToCart: (itemId: string, size?: Size) => void;
   changeQty: (key: string, delta: number) => void;
+  removeLine: (key: string) => void;
   cycleSize: (key: string) => void;
   clearCart: () => void;
   checkout: (method: PayMethod) => Sale | null;
@@ -146,11 +147,9 @@ export const usePos = create<PosState>()(
       },
       setService: (service) => set({ service }),
       setTable: (id) => set({ tableId: id, service: "dine" }),
-      addToCart: (itemId) => {
+      addToCart: (itemId, size) => {
         const item = get().items.find((i) => i.id === itemId);
         if (!item) return;
-        const drink = item.categoryId === "drinks" || item.icon === "soda" || item.icon === "coffee";
-        const size: Size | undefined = drink ? "M" : undefined;
         const key = `${item.id}:${size ?? "-"}`;
         const cart = get().cart.slice();
         const found = cart.find((l) => l.key === key);
@@ -160,7 +159,7 @@ export const usePos = create<PosState>()(
             key,
             itemId: item.id,
             nameEn: item.nameEn,
-            nameZh: item.nameZh,
+            nameZh: item.nameZh || item.nameEn,
             size,
             unit: size ? sizedPrice(item.price, size) : item.price,
             qty: 1,
@@ -171,6 +170,10 @@ export const usePos = create<PosState>()(
         const cart = get()
           .cart.map((l) => (l.key === key ? { ...l, qty: l.qty + delta } : l))
           .filter((l) => l.qty > 0);
+        set({ cart, cartOpenedAt: cart.length ? get().cartOpenedAt : null });
+      },
+      removeLine: (key) => {
+        const cart = get().cart.filter((l) => l.key !== key);
         set({ cart, cartOpenedAt: cart.length ? get().cartOpenedAt : null });
       },
       cycleSize: (key) => {

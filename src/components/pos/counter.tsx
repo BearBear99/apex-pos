@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Minus, Plus, Printer } from "lucide-react";
+import { Minus, Plus, Printer, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { catName, formatStamp, itemName, money, t, type Sale } from "@/lib/pos/model";
+import { catName, formatStamp, itemName, money, sizedPrice, t, type MenuItem, type Sale, type Size } from "@/lib/pos/model";
 import { usePos } from "@/lib/pos/store";
 import { ItemGlyph } from "@/components/pos/chrome";
 
@@ -14,10 +14,17 @@ export function OrderView({ onPay }: { onPay: () => void }) {
   const addToCart = usePos((s) => s.addToCart);
   const cart = usePos((s) => s.cart);
   const [filter, setFilter] = useState("all");
+  const [sizing, setSizing] = useState<MenuItem | null>(null);
 
   const visible = items.filter((item) => item.active !== false && (filter === "all" || item.categoryId === filter));
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const total = cart.reduce((s, l) => s + l.unit * l.qty, 0);
+
+  function pick(item: MenuItem) {
+    const drink = item.categoryId === "drinks" || item.icon === "soda" || item.icon === "coffee";
+    if (drink) setSizing(item);
+    else addToCart(item.id);
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -69,7 +76,7 @@ export function OrderView({ onPay }: { onPay: () => void }) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => addToCart(item.id)}
+                onClick={() => pick(item)}
                 className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-card p-3 text-center active:scale-[0.98]"
               >
                 {item.image ? (
@@ -101,6 +108,7 @@ export function OrderView({ onPay }: { onPay: () => void }) {
           <span>${money(total)}</span>
         </button>
       ) : null}
+      {sizing ? <SizeSheet item={sizing} onClose={() => setSizing(null)} /> : null}
     </div>
   );
 }
@@ -122,11 +130,41 @@ function FilterChip({ on, label, color, onClick }: { on: boolean; label: string;
   );
 }
 
+function SizeSheet({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+  const lang = usePos((s) => s.lang);
+  const addToCart = usePos((s) => s.addToCart);
+  const sizes: Size[] = ["S", "M", "L"];
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-3xl bg-card p-5" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-extrabold">{itemName(item, lang)}</h2>
+        <p className="mt-1 text-sm text-muted">{t(lang, "size")}</p>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {sizes.map((size) => (
+            <button
+              key={size}
+              type="button"
+              onClick={() => {
+                addToCart(item.id, size);
+                onClose();
+              }}
+              className="flex h-20 flex-col items-center justify-center rounded-2xl border border-line bg-paper text-lg font-extrabold"
+            >
+              {size}
+              <span className="mt-1 text-xs font-semibold text-muted">${money(sizedPrice(item.price, size))}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Ticket({ onCheckout }: { onCheckout: (method: "cash" | "card") => void }) {
   const lang = usePos((s) => s.lang);
   const cart = usePos((s) => s.cart);
   const changeQty = usePos((s) => s.changeQty);
-  const cycleSize = usePos((s) => s.cycleSize);
+  const removeLine = usePos((s) => s.removeLine);
   const total = cart.reduce((s, l) => s + l.unit * l.qty, 0);
 
   return (
@@ -144,13 +182,9 @@ export function Ticket({ onCheckout }: { onCheckout: (method: "cash" | "card") =
                   <p className="text-sm text-muted">${money(line.unit)}</p>
                 </div>
                 {line.size ? (
-                  <button
-                    type="button"
-                    onClick={() => cycleSize(line.key)}
-                    className="h-10 rounded-lg bg-accent-soft px-2 text-sm font-bold text-accent"
-                  >
+                  <span className="grid h-10 place-items-center rounded-lg bg-accent-soft px-2 text-sm font-bold text-accent">
                     {line.size}
-                  </button>
+                  </span>
                 ) : null}
                 <div className="flex items-center gap-1">
                   <button type="button" aria-label="-" onClick={() => changeQty(line.key, -1)} className="grid size-10 place-items-center rounded-lg border border-line">
@@ -161,6 +195,9 @@ export function Ticket({ onCheckout }: { onCheckout: (method: "cash" | "card") =
                     <Plus className="size-4" />
                   </button>
                 </div>
+                <button type="button" aria-label="delete" onClick={() => removeLine(line.key)} className="grid size-10 place-items-center rounded-lg text-muted">
+                  <Trash2 className="size-4" />
+                </button>
               </li>
             ))}
           </ul>

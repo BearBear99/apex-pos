@@ -218,7 +218,6 @@ function ItemEditor({
   const lang = usePos((s) => s.lang);
   const categories = usePos((s) => s.categories);
   const [nameEn, setNameEn] = useState(item?.nameEn ?? "");
-  const [nameZh, setNameZh] = useState(item?.nameZh ?? "");
   const [descEn, setDescEn] = useState(item?.descEn ?? "");
   const [price, setPrice] = useState(item ? String(item.price) : "");
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? categories[0]?.id ?? "");
@@ -234,24 +233,25 @@ function ItemEditor({
         onSubmit={(e) => {
           e.preventDefault();
           const amount = Number(price);
-          if (!nameEn.trim() || !nameZh.trim() || !Number.isFinite(amount) || amount < 0) {
+          if (!nameEn.trim() || !Number.isFinite(amount) || amount < 0) {
             setError(true);
             return;
           }
-          const blob = `${nameEn} ${nameZh}`.toLowerCase();
+          const blob = nameEn.toLowerCase();
           let icon = item?.icon;
           if (!icon) {
-            if (blob.includes("gelato") || nameZh.includes("雪")) icon = "gelato";
-            else if (blob.includes("ice") || nameZh.includes("冰")) icon = "soda";
+            if (blob.includes("gelato")) icon = "gelato";
+            else if (blob.includes("ice")) icon = "soda";
             else if (categoryId === "food") icon = "sandwich";
             else if (categoryId === "sweet") icon = "croissant";
             else icon = "coffee";
           }
+          const name = nameEn.trim();
           onSave(
             {
               id: item?.id ?? crypto.randomUUID(),
-              nameEn: nameEn.trim(),
-              nameZh: nameZh.trim(),
+              nameEn: name,
+              nameZh: name,
               descEn: descEn.trim() || undefined,
               price: +amount.toFixed(2),
               categoryId,
@@ -267,7 +267,6 @@ function ItemEditor({
         <h2 className="text-lg font-extrabold">{item ? t(lang, "editItem") : t(lang, "addItem")}</h2>
         <div className="mt-4 flex flex-col gap-3">
           <Input label={t(lang, "nameEn")} value={nameEn} onChange={setNameEn} />
-          <Input label={t(lang, "nameZh")} value={nameZh} onChange={setNameZh} />
           <Input label="Description" value={descEn} onChange={setDescEn} />
           <Input label={t(lang, "price")} value={price} onChange={setPrice} inputMode="decimal" />
           <label className="block">
