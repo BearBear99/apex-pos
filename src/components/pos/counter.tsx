@@ -343,7 +343,7 @@ export function ReceiptSheet({
         className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-paper p-4 sm:max-w-sm sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <article id="receipt-print" className="mx-auto w-full max-w-xs bg-card px-4 py-5 font-mono text-xs leading-5 text-ink">
+        <article id="receipt-print" className="mx-auto w-full max-w-xs bg-card px-4 py-5 text-center font-mono text-xs leading-5 text-ink">
           <h3 className="text-center text-sm font-bold tracking-wide">{storeName.toUpperCase()}</h3>
           <p className="mt-1 text-center text-xs font-bold">TAX INVOICE</p>
           <p className="mt-1 text-center">{address}</p>
