@@ -51,7 +51,19 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
       await install.prompt();
       return;
     }
-    setHint(lang === "zh" ? "右上角三點 → 更多工具 → 建立捷徑 → 勾選開啟為視窗" : "Menu → More tools → Create shortcut → Open as window");
+    const shortcut = [
+      "[InternetShortcut]",
+      "URL=https://apex-pos-six.vercel.app",
+      "IconIndex=0",
+    ].join("\r\n");
+    const blob = new Blob([shortcut], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Apex POS.url";
+    a.click();
+    URL.revokeObjectURL(url);
+    setHint(lang === "zh" ? "已下載。打開檔案，再拖到桌面。" : "Downloaded. Open the file, then drag it to the desktop.");
   }
 
   return (
