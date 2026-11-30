@@ -46,6 +46,10 @@
 }
 
 @media print {
+  @page {
+    size: 58mm auto;
+    margin: 2mm;
+  }
   body * {
     visibility: hidden;
   }
@@ -56,8 +60,11 @@
   #receipt-print {
     position: absolute;
     inset: 0 auto auto 0;
-    width: 80mm;
+    width: 54mm;
+    padding: 0;
     background: white;
     color: black;
+    font-size: 11px;
+    line-height: 1.3;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Minus, Plus, Printer, Trash2 } from "lucide-react";
+import { Clock, Minus, Plus, Printer, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { catName, formatStamp, itemName, money, sizedPrice, t, type MenuItem, type Sale, type Size } from "@/lib/pos/model";
 import { usePos } from "@/lib/pos/store";
@@ -15,6 +15,7 @@ export function OrderView({ onPay }: { onPay: () => void }) {
   const cart = usePos((s) => s.cart);
   const [filter, setFilter] = useState("all");
   const [sizing, setSizing] = useState<MenuItem | null>(null);
+  const [history, setHistory] = useState(false);
 
   const visible = items.filter((item) => item.active !== false && (filter === "all" || item.categoryId === filter));
   const count = cart.reduce((s, l) => s + l.qty, 0);
@@ -31,6 +32,14 @@ export function OrderView({ onPay }: { onPay: () => void }) {
       <div className="flex items-center justify-between gap-3 px-4 pt-4">
         <h1 className="text-xl font-extrabold">{t(lang, "orders")}</h1>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHistory(true)}
+            className="grid size-10 place-items-center rounded-xl border border-line bg-card"
+            aria-label="History"
+          >
+            <Clock className="size-4" />
+          </button>
           <button
             type="button"
             onClick={() => setService("takeaway")}
@@ -109,6 +118,74 @@ export function OrderView({ onPay }: { onPay: () => void }) {
         </button>
       ) : null}
       {sizing ? <SizeSheet item={sizing} onClose={() => setSizing(null)} /> : null}
+      {history ? <HistorySheet onClose={() => setHistory(false)} /> : null}
+    </div>
+  );
+}
+
+function HistorySheet({ onClose }: { onClose: () => void }) {
+  const lang = usePos((s) => s.lang);
+  const sales = usePos((s) => s.sales);
+  const voidSale = usePos((s) => s.voidSale);
+  const staff = usePos((s) => s.staff);
+  const sessionId = usePos((s) => s.sessionId);
+  const me = staff.find((s) => s.id === sessionId);
+  const [pin, setPin] = useState("");
+  const [pending, setPending] = useState<string | null>(null);
+  const recent = sales.slice(0, 20);
+
+  function remove(id: string) {
+    if (me?.role === "manager") {
+      voidSale(id);
+      return;
+    }
+    setPending(id);
+    setPin("");
+  }
+
+  function confirm() {
+    const ok = staff.some((s) => s.role === "manager" && s.pin === pin);
+    if (!ok || !pending) return;
+    voidSale(pending);
+    setPending(null);
+    setPin("");
+  }
+
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-end bg-ink/40 sm:place-items-center" onClick={onClose}>
+      <div className="max-h-[86dvh] w-full overflow-y-auto rounded-t-3xl bg-card p-4 sm:max-w-md sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-extrabold">Recent</h2>
+        <ul className="mt-3 flex flex-col gap-2">
+          {recent.map((sale) => (
+            <li key={sale.id} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm">
+              <div className="min-w-0">
+                <p className="truncate font-semibold">
+                  {sale.lines.map((l) => `${l.qty} ${itemName(l, lang)}`).join(", ")}
+                </p>
+                <p className="text-xs text-muted">
+                  ${money(sale.total)} · {formatStamp(sale.at).slice(11, 16)}
+                </p>
+              </div>
+              <button type="button" onClick={() => remove(sale.id)} className="grid size-9 place-items-center rounded-lg text-muted">
+                <Trash2 className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        {pending ? (
+          <div className="mt-3 flex gap-2">
+            <input
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="Manager password"
+              className="h-11 flex-1 rounded-xl border border-line px-3"
+            />
+            <button type="button" onClick={confirm} className="h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent">
+              OK
+            </button>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

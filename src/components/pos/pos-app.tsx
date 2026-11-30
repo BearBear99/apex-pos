@@ -48,7 +48,7 @@ function Workspace() {
     const sale = usePos.getState().checkout(method);
     if (!sale) return;
     setPayOpen(false);
-    setReceipt(sale);
+    if (usePos.getState().autoPrint) setReceipt(sale);
     if (method === "cash") {
       setDrawer(true);
       toast(t(usePos.getState().lang, "drawer"));
@@ -97,6 +97,7 @@ function SettingsView() {
   const logo = usePos((s) => s.logo);
   const openHour = usePos((s) => s.openHour);
   const closeHour = usePos((s) => s.closeHour);
+  const autoPrint = usePos((s) => s.autoPrint);
   const update = usePos((s) => s.updateSettings);
   const signOut = usePos((s) => s.signOut);
   const staff = usePos((s) => currentStaff(s));
@@ -210,6 +211,14 @@ function SettingsView() {
             </label>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => update({ autoPrint: !autoPrint })}
+          className="flex h-12 items-center justify-between rounded-xl border border-line bg-card px-3 text-sm font-semibold"
+        >
+          <span>{t(lang, "autoPrint")}</span>
+          <span className={autoPrint ? "text-accent" : "text-muted"}>{autoPrint ? "On" : "Off"}</span>
+        </button>
         {staff?.role === "manager" ? <StaffPanel /> : null}
         <div className="rounded-2xl border border-line bg-card px-4 py-3">
           <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>

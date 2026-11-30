@@ -29,6 +29,7 @@ export type PosState = {
   logo?: string;
   openHour: number;
   closeHour: number;
+  autoPrint: boolean;
   staff: Staff[];
   logs: LoginLog[];
   categories: Category[];
@@ -45,7 +46,7 @@ export type PosState = {
   addStaff: (input: { name: string; id: string; pin: string; abn?: string }) => "ok" | "short" | "taken";
   updateStaff: (id: string, patch: Partial<Pick<Staff, "name" | "abn">>) => void;
   removeStaff: (id: string) => void;
-  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour">>) => void;
+  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour" | "autoPrint">>) => void;
   signIn: (id: string, pin: string) => boolean;
   signOut: () => void;
   setService: (service: Service) => void;
@@ -67,6 +68,7 @@ export type PosState = {
   addTable: () => void;
   removeTable: (id: string) => void;
   clearSamples: () => void;
+  voidSale: (id: string) => void;
 };
 
 export const usePos = create<PosState>()(
@@ -79,6 +81,7 @@ export const usePos = create<PosState>()(
       lang: "en",
       openHour: 5,
       closeHour: 22,
+      autoPrint: false,
       staff: [],
       logs: [],
       categories: catalog.categories,
@@ -291,6 +294,7 @@ export const usePos = create<PosState>()(
         });
       },
       clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
+      voidSale: (id) => set({ sales: get().sales.filter((s) => s.id !== id) }),
     }),
     { name: "apex-pos-v5", skipHydration: true },
   ),

@@ -183,7 +183,7 @@ export const copy = {
     roleManager: "Manager",
     roleCashier: "Cashier",
     remove: "Remove",
-    chartHours: "Chart hours",
+    autoPrint: "Print after pay",
     tablesInSettings: "Tables are in Settings",
     abn: "ABN",
     loginLog: "Login log",
@@ -293,7 +293,7 @@ export const copy = {
     roleManager: "經理",
     roleCashier: "收銀員",
     remove: "移除",
-    chartHours: "營業圖時間",
+    autoPrint: "付款後自動印單",
     tablesInSettings: "桌位喺設定入面",
     abn: "ABN",
     loginLog: "登入記錄",
@@ -550,7 +550,7 @@ export function buildReport(sales: Sale[], period: Period, lang: Lang, now = Dat
       names.set(line.itemId, prev);
     }
   }
-  const top = [...names.values()].sort((a, b) => b.qty - a.qty).slice(0, 3);
+  const top = [...names.values()].sort((a, b) => b.qty - a.qty).slice(0, 8);
   return { points, total, count, avg, peak: topPoint.value > 0 ? topPoint.label : "—", top };
 }
 
