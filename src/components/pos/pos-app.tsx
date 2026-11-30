@@ -58,13 +58,22 @@ function Workspace() {
   const [tab, setTab] = useState<TabId>("order");
   const [payOpen, setPayOpen] = useState(false);
   const [receipt, setReceipt] = useState<Sale | null>(null);
+  const [ask, setAsk] = useState<Sale | null>(null);
   const [drawer, setDrawer] = useState(false);
+
+  useEffect(() => {
+    if (!ask) return;
+    const timer = window.setTimeout(() => setAsk(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [ask]);
 
   function pay(method: "cash" | "card") {
     const sale = usePos.getState().checkout(method);
     if (!sale) return;
     setPayOpen(false);
-    setReceipt(sale);
+    const mode = usePos.getState().printMode;
+    if (mode === "always") setReceipt(sale);
+    if (mode === "ask") setAsk(sale);
     if (method === "cash") {
       setDrawer(true);
       toast(t(usePos.getState().lang, "drawer"));
@@ -96,6 +105,25 @@ function Workspace() {
         </div>
       ) : null}
       {receipt ? <ReceiptSheet sale={receipt} onClose={() => setReceipt(null)} /> : null}
+      {ask ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-40"
+          onClick={() => setAsk(null)}
+          aria-label="Dismiss"
+        >
+          <span
+            className="absolute inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex h-12 items-center justify-center rounded-2xl bg-ink text-sm font-semibold text-on-ink shadow-lg"
+            onClick={(e) => {
+              e.stopPropagation();
+              setReceipt(ask);
+              setAsk(null);
+            }}
+          >
+            Print receipt
+          </span>
+        </button>
+      ) : null}
       {drawer ? (
         <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4">
           <div className="rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-on-ink shadow-lg">{t(lang, "drawer")}</div>
@@ -113,7 +141,7 @@ function SettingsView() {
   const logo = usePos((s) => s.logo);
   const openHour = usePos((s) => s.openHour);
   const closeHour = usePos((s) => s.closeHour);
-  const autoPrint = usePos((s) => s.autoPrint);
+  const printMode = usePos((s) => s.printMode);
   const update = usePos((s) => s.updateSettings);
   const signOut = usePos((s) => s.signOut);
   const staff = usePos((s) => currentStaff(s));
@@ -227,14 +255,24 @@ function SettingsView() {
             </label>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => update({ autoPrint: !autoPrint })}
-          className="flex h-12 items-center justify-between rounded-xl border border-line bg-card px-3 text-sm font-semibold"
-        >
-          <span>{t(lang, "autoPrint")}</span>
-          <span className={autoPrint ? "text-accent" : "text-muted"}>{autoPrint ? "On" : "Off"}</span>
-        </button>
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold text-muted">{lang === "zh" ? "收據" : "Receipt"}</span>
+          <div className="grid grid-cols-3 gap-2">
+            {(["off", "ask", "always"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => update({ printMode: mode })}
+                className={cn(
+                  "h-11 rounded-xl border text-xs font-semibold",
+                  printMode === mode ? "border-accent bg-accent text-on-accent" : "border-line bg-card",
+                )}
+              >
+                {mode === "off" ? (lang === "zh" ? "唔印" : "Off") : mode === "ask" ? (lang === "zh" ? "問我" : "Ask") : (lang === "zh" ? "每次都印" : "Always")}
+              </button>
+            ))}
+          </div>
+        </div>
         {staff?.role === "manager" ? <StaffPanel /> : null}
         <div className="rounded-2xl border border-line bg-card px-4 py-3">
           <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>
