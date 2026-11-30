@@ -203,7 +203,7 @@ export function Setup() {
   );
 }
 
-export function Login() {
+export function Login({ onBack }: { onBack: () => void }) {
   const lang = usePos((s) => s.lang);
   const storeName = usePos((s) => s.storeName);
   const signIn = usePos((s) => s.signIn);
@@ -283,6 +283,9 @@ export function Login() {
   return (
     <div className="grid h-dvh place-items-center bg-paper px-4 py-8">
       <div className="w-full max-w-sm">
+        <button type="button" onClick={onBack} className="mb-4 text-sm font-semibold text-muted">
+          ← {lang === "zh" ? "返回" : "Back"}
+        </button>
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Wordmark className="h-14" />
           <h1 className="min-h-8 text-2xl font-semibold tracking-tight text-ink">

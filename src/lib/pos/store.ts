@@ -52,6 +52,7 @@ export type PosState = {
   updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour" | "autoPrint" | "email" | "reportOn" | "reportTime">>) => void;
   signIn: (id: string, pin: string) => boolean;
   signOut: () => void;
+  resetShop: () => void;
   setService: (service: Service) => void;
   setTable: (id: string) => void;
   addToCart: (itemId: string, size?: Size) => void;
@@ -155,6 +156,17 @@ export const usePos = create<PosState>()(
         };
         set({ sessionId: null, cart: [], cartOpenedAt: null, logs: [log, ...s.logs].slice(0, 200) });
       },
+      resetShop: () =>
+        set({
+          setupDone: false,
+          sessionId: null,
+          storeName: "",
+          staff: [],
+          logs: [],
+          sales: [],
+          cart: [],
+          email: "",
+        }),
       setService: (service) => set({ service }),
       setTable: (id) => set({ tableId: id, service: "dine" }),
       addToCart: (itemId, size) => {
@@ -302,7 +314,7 @@ export const usePos = create<PosState>()(
       clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
       voidSale: (id) => set({ sales: get().sales.filter((s) => s.id !== id) }),
     }),
-    { name: "apex-pos-v5", skipHydration: true },
+    { name: "apex-pos-v6", skipHydration: true },
   ),
 );
 

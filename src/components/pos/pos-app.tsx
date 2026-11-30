@@ -31,7 +31,7 @@ function Ready() {
       <Toaster position="top-center" />
       {!setupDone && phase === "welcome" ? <Welcome onNext={() => setPhase("setup")} /> : null}
       {!setupDone && phase === "setup" ? <Setup /> : null}
-      {setupDone && !sessionId ? <Login /> : null}
+      {setupDone && !sessionId ? <Login onBack={() => usePos.getState().resetShop()} /> : null}
       {setupDone && sessionId ? <Workspace /> : null}
     </div>
   );
