@@ -120,13 +120,114 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
-export function Setup({ email, mode }: { email: string; mode: "create" | "login" }) {
+export function Setup({ mode }: { mode: "create" | "login" }) {
+  const createManager = usePos((s) => s.createManager);
+  const signIn = usePos((s) => s.signIn);
+  const update = usePos((s) => s.updateSettings);
+  const lang = usePos((s) => s.lang);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [email, setEmail] = useState("");
+  const [pin, setPin] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [name, setName] = useState("");
+  const [storeName, setStoreName] = useState("");
+  const [error, setError] = useState("");
+
+  function next() {
+    if (!email.includes("@") || pin.length < 4 || pin !== confirm) {
+      setError(lang === "zh" ? "請填正確 Email，密碼最少 4 位，兩次要一樣" : "Check email, password (4+), and confirm");
+      return;
+    }
+    setError("");
+    if (mode === "login") {
+      const ok = signIn(email, pin);
+      setError(ok ? "" : lang === "zh" ? "Email 或密碼不正確" : "Email or password is not correct");
+      return;
+    }
+    setStep(2);
+  }
+
+  function finish() {
+    const ok = createManager({ name: name || "Manager", id: email, pin, storeName: storeName || "My shop" });
+    if (!ok) {
+      setError(lang === "zh" ? "開戶失敗" : "Could not create account");
+      return;
+    }
+    update({ email });
+  }
+
+  return (
+    <div className="h-dvh overflow-y-auto" style={{ background: "linear-gradient(180deg, #ffffff 0%, #eef4ff 100%)" }}>
+      <div className="mx-auto flex min-h-full w-full max-w-md flex-col px-5 py-8">
+        <Wordmark className="h-14" />
+        <p className="mt-6 text-xs font-semibold tracking-widest text-muted uppercase">
+          {mode === "login" ? (lang === "zh" ? "登入" : "Sign in") : `Step ${step} of 2`}
+        </p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">
+          {mode === "login" ? (lang === "zh" ? "登入" : "Sign in") : step === 1 ? (lang === "zh" ? "帳戶" : "Account") : (lang === "zh" ? "店舖" : "Store")}
+        </h1>
+        {mode === "login" || step === 1 ? (
+          <form
+            className="mt-6 flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              next();
+            }}
+          >
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-muted">Email</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "password")}</span>
+              <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+            </label>
+            {mode === "create" ? (
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-muted">{lang === "zh" ? "確認密碼" : "Confirm password"}</span>
+                <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+              </label>
+            ) : null}
+            {error ? <p className="text-sm font-semibold text-accent">{error}</p> : null}
+            <button type="submit" className="h-12 rounded-xl bg-accent text-base font-semibold text-on-accent">
+              {mode === "login" ? (lang === "zh" ? "登入" : "Sign in") : t(lang, "continue")}
+            </button>
+          </form>
+        ) : (
+          <form
+            className="mt-6 flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              finish();
+            }}
+          >
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "yourName")}</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "storeName")}</span>
+              <input value={storeName} onChange={(e) => setStoreName(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+            </label>
+            <p className="text-sm text-muted">{lang === "zh" ? "Logo 可以之後喺設定加入" : "Logo can be added later in Settings"}</p>
+            {error ? <p className="text-sm font-semibold text-accent">{error}</p> : null}
+            <button type="submit" className="h-12 rounded-xl bg-accent text-base font-semibold text-on-accent">
+              {t(lang, "continue")}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
   const createManager = usePos((s) => s.createManager);
   const signIn = usePos((s) => s.signIn);
   const update = usePos((s) => s.updateSettings);
   const lang = usePos((s) => s.lang);
   const [formMode, setFormMode] = useState(mode);
-  const [storeName, setStoreName] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
+  const [email, setEmail] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [name, setName] = useState("");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");

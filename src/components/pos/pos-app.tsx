@@ -45,8 +45,8 @@ function Ready() {
   return (
     <div className="h-dvh overflow-hidden bg-paper text-ink" style={{ "--color-accent": accent } as CSSProperties}>
       <Toaster position="top-center" />
-      {!setupDone && phase === "welcome" ? <Welcome onNext={(next, mode) => { setEmail(next); setPhase(mode); }} /> : null}
-      {!setupDone && phase !== "welcome" ? <Setup email={email} mode={phase} /> : null}
+      {!setupDone && phase === "welcome" ? <Welcome onNext={(mode) => setPhase(mode)} /> : null}
+      {!setupDone && phase !== "welcome" ? <Setup mode={phase} /> : null}
       {setupDone && !sessionId ? <Login onBack={() => usePos.getState().resetShop()} /> : null}
       {setupDone && sessionId ? <Workspace /> : null}
     </div>
