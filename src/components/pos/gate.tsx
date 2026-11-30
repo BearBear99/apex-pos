@@ -134,6 +134,7 @@ export function Setup({ email }: { email: string }) {
     <div className="h-dvh overflow-y-auto bg-paper">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col px-5 py-8">
         <Wordmark className="h-14" />
+        <p className="mt-6 text-xs font-semibold tracking-widest text-muted uppercase">Step 2 of 2</p>
         <div className="mt-6 grid grid-cols-2 gap-2">
           <button
             type="button"
