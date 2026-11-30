@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { catName, fileToDataUrl, itemName, money, t, type MenuItem } from "@/lib/pos/model";
 import { currentStaff, usePos } from "@/lib/pos/store";
@@ -20,6 +20,20 @@ export function MenuView() {
   const [catEn, setCatEn] = useState("");
   const [catZh, setCatZh] = useState("");
   const [colorFor, setColorFor] = useState<string | null>(null);
+  const colorTimer = useRef<number | null>(null);
+
+  function armColor() {
+    if (colorTimer.current) window.clearTimeout(colorTimer.current);
+    colorTimer.current = window.setTimeout(() => setColorFor(null), 3000);
+  }
+
+  useEffect(() => {
+    if (!colorFor) return;
+    armColor();
+    return () => {
+      if (colorTimer.current) window.clearTimeout(colorTimer.current);
+    };
+  }, [colorFor]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -105,7 +119,11 @@ export function MenuView() {
                 <input
                   type="color"
                   value={cat.color}
-                  onChange={(e) => recolorCategory(cat.id, e.target.value)}
+                  onChange={(e) => {
+                    recolorCategory(cat.id, e.target.value);
+                    armColor();
+                  }}
+                  onInput={armColor}
                   className="absolute left-0 top-7 z-10 h-8 w-10 cursor-pointer rounded border border-line bg-card"
                 />
               ) : null}
