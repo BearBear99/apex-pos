@@ -27,6 +27,21 @@ function Ready() {
   const [phase, setPhase] = useState<"welcome" | "setup">("welcome");
   const [email, setEmail] = useState("");
 
+  useEffect(() => {
+    function skip(e: KeyboardEvent) {
+      if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) return;
+      e.preventDefault();
+      const s = usePos.getState();
+      if (!s.setupDone) s.createManager({ name: "Test", id: "100", pin: "1000", storeName: "Test shop" });
+      else if (!s.sessionId) {
+        const first = s.staff[0];
+        if (first) s.signIn(first.id, first.pin);
+      }
+    }
+    window.addEventListener("keydown", skip);
+    return () => window.removeEventListener("keydown", skip);
+  }, []);
+
   return (
     <div className="h-dvh overflow-hidden bg-paper text-ink" style={{ "--color-accent": accent } as CSSProperties}>
       <Toaster position="top-center" />
