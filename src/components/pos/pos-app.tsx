@@ -146,19 +146,28 @@ function SettingsView() {
             ))}
           </div>
         </div>
-        <label className="inline-flex h-12 w-fit cursor-pointer items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold">
-          {t(lang, "uploadLogo")}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              void fileToDataUrl(file, 240).then((next) => update({ logo: next })).catch(() => undefined);
-            }}
-          />
-        </label>
+        <div className="rounded-2xl border border-line bg-card p-4">
+          <p className="text-sm font-semibold">{t(lang, "logo")}</p>
+          <p className="mt-1 text-xs text-muted">{t(lang, "logoHint")}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="grid size-16 place-items-center overflow-hidden rounded-2xl border border-line bg-paper">
+              {logo ? <img src={logo} alt="" className="size-full object-cover" /> : <span className="text-xs text-muted">—</span>}
+            </span>
+            <label className="inline-flex h-12 cursor-pointer items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold">
+              {t(lang, "uploadLogo")}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  void fileToDataUrl(file, 240).then((next) => update({ logo: next })).catch(() => undefined);
+                }}
+              />
+            </label>
+          </div>
+        </div>
         {staff?.role === "manager" ? <StaffPanel /> : null}
         <div className="rounded-2xl border border-line bg-card px-4 py-3">
           <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>

@@ -52,7 +52,7 @@ export function Welcome({ onNext }: { onNext: () => void }) {
           ))}
         </div>
       </div>
-      <div className="flex flex-1 flex-col justify-center">
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
         <h1 className="max-w-xl text-balance text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
           {shown}
           <span className="ml-1 inline-block h-8 w-0.5 translate-y-1 bg-accent motion-safe:animate-pulse sm:h-12" />
