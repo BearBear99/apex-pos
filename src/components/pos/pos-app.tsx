@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Check, LogOut } from "lucide-react";
+import { Check, LogOut, Plus } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { ACCENTS, fileToDataUrl, t, type Sale } from "@/lib/pos/model";
@@ -100,6 +100,7 @@ function SettingsView() {
   const update = usePos((s) => s.updateSettings);
   const signOut = usePos((s) => s.signOut);
   const staff = usePos((s) => currentStaff(s));
+  const [hueOpen, setHueOpen] = useState(false);
 
   return (
     <div className="h-full overflow-y-auto px-4 pt-4 pb-28 lg:pb-6">
@@ -133,7 +134,7 @@ function SettingsView() {
         </div>
         <div>
           <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "accent")}</span>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-3">
             {ACCENTS.map((swatch) => (
               <button
                 key={swatch.id}
@@ -143,9 +144,25 @@ function SettingsView() {
                 className="grid size-6 place-items-center rounded-full"
                 style={{ background: swatch.hex }}
               >
-                {accent === swatch.hex ? <Check className="size-5 text-on-accent" /> : null}
+                {accent === swatch.hex ? <Check className="size-4 text-on-accent" /> : null}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setHueOpen((v) => !v)}
+              className="grid size-6 place-items-center rounded-full border border-line bg-card"
+              aria-label="Custom colour"
+            >
+              <Plus className="size-3.5" />
+            </button>
+            {hueOpen ? (
+              <input
+                type="color"
+                value={accent}
+                onChange={(e) => update({ accent: e.target.value })}
+                className="h-6 w-8 cursor-pointer rounded border border-line bg-card"
+              />
+            ) : null}
           </div>
         </div>
         <div className="rounded-2xl border border-line bg-card p-4">

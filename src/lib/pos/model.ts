@@ -81,7 +81,6 @@ export const ACCENTS = [
   { id: "teal", hex: "#0f766e" },
   { id: "amber", hex: "#d97706" },
   { id: "rose", hex: "#e11d48" },
-  { id: "ink", hex: "#0f172a" },
 ] as const;
 
 export const copy = {
