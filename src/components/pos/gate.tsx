@@ -51,16 +51,19 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
       await install.prompt();
       return;
     }
-    const isEdge = /Edg\//.test(navigator.userAgent);
-    setHint(
-      isEdge
-        ? lang === "zh"
-          ? "右上角三點 → 應用程式 → 將此網站安裝為應用程式"
-          : "Menu → Apps → Install this site as an app"
-        : lang === "zh"
-          ? "右上角三點 → 安裝 Apex POS（如果冇，就係 更多工具 → 建立捷徑 → 勾選開啟為視窗）"
-          : "Menu → Install Apex POS (or More tools → Create shortcut → Open as window)",
-    );
+    const launcher = [
+      "@echo off",
+      "start \"\" msedge --app=https://apex-pos-six.vercel.app",
+      "if errorlevel 1 start \"\" chrome --app=https://apex-pos-six.vercel.app",
+    ].join("\r\n");
+    const blob = new Blob([launcher], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Apex POS.bat";
+    a.click();
+    URL.revokeObjectURL(url);
+    setHint(lang === "zh" ? "已下載。雙擊 Apex POS.bat，就會開成 App。之後可以釘上工作列。" : "Downloaded. Double-click Apex POS.bat to open as an app. Then pin it.");
   }
 
   return (
