@@ -64,7 +64,7 @@ function Workspace() {
     const sale = usePos.getState().checkout(method);
     if (!sale) return;
     setPayOpen(false);
-    if (usePos.getState().autoPrint) setReceipt(sale);
+    setReceipt(sale);
     if (method === "cash") {
       setDrawer(true);
       toast(t(usePos.getState().lang, "drawer"));
@@ -76,7 +76,7 @@ function Workspace() {
     <div className="flex h-full">
       <SideNav tab={tab} setTab={setTab} lang={lang} />
       <main className="min-w-0 flex-1">
-        {tab === "order" ? <OrderView onPay={() => setPayOpen(true)} /> : null}
+        {tab === "order" ? <OrderView onPay={() => setPayOpen(true)} onPrint={setReceipt} /> : null}
         {tab === "tables" ? <FloorView /> : null}
         {tab === "sales" ? <SalesView /> : null}
         {tab === "menu" ? <MenuView /> : null}

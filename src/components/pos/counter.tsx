@@ -5,7 +5,7 @@ import { catName, formatStamp, itemName, money, sizedPrice, t, type MenuItem, ty
 import { usePos } from "@/lib/pos/store";
 import { ItemGlyph } from "@/components/pos/chrome";
 
-export function OrderView({ onPay }: { onPay: () => void }) {
+export function OrderView({ onPay, onPrint }: { onPay: () => void; onPrint: (sale: Sale) => void }) {
   const lang = usePos((s) => s.lang);
   const categories = usePos((s) => s.categories);
   const items = usePos((s) => s.items);
@@ -118,12 +118,12 @@ export function OrderView({ onPay }: { onPay: () => void }) {
         </button>
       ) : null}
       {sizing ? <SizeSheet item={sizing} onClose={() => setSizing(null)} /> : null}
-      {history ? <HistorySheet onClose={() => setHistory(false)} /> : null}
+      {history ? <HistorySheet onClose={() => setHistory(false)} onPrint={onPrint} /> : null}
     </div>
   );
 }
 
-function HistorySheet({ onClose }: { onClose: () => void }) {
+function HistorySheet({ onClose, onPrint }: { onClose: () => void; onPrint: (sale: Sale) => void }) {
   const lang = usePos((s) => s.lang);
   const sales = usePos((s) => s.sales);
   const voidSale = usePos((s) => s.voidSale);
@@ -166,9 +166,14 @@ function HistorySheet({ onClose }: { onClose: () => void }) {
                   ${money(sale.total)} · {formatStamp(sale.at).slice(11, 16)}
                 </p>
               </div>
-              <button type="button" onClick={() => remove(sale.id)} className="grid size-9 place-items-center rounded-lg text-muted">
-                <Trash2 className="size-4" />
-              </button>
+              <div className="flex shrink-0 items-center">
+                <button type="button" onClick={() => onPrint(sale)} className="grid size-9 place-items-center rounded-lg text-muted" aria-label="Print">
+                  <Printer className="size-4" />
+                </button>
+                <button type="button" onClick={() => remove(sale.id)} className="grid size-9 place-items-center rounded-lg text-muted">
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>
