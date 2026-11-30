@@ -9,10 +9,12 @@ export function SalesView() {
   const sales = usePos((s) => s.sales);
   const accent = usePos((s) => s.accent);
   const clearSamples = usePos((s) => s.clearSamples);
+  const openHour = usePos((s) => s.openHour);
+  const closeHour = usePos((s) => s.closeHour);
   const [period, setPeriod] = useState<Period>("day");
   const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
   const when = period === "day" ? new Date(day).getTime() : Date.now();
-  const report = buildReport(sales, period, lang, when);
+  const report = buildReport(sales, period, lang, when, openHour ?? 5, closeHour ?? 22);
   const hasSample = sales.some((s) => s.sample);
 
   return (

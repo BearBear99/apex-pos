@@ -27,6 +27,8 @@ export type PosState = {
   accent: string;
   lang: Lang;
   logo?: string;
+  openHour: number;
+  closeHour: number;
   staff: Staff[];
   logs: LoginLog[];
   categories: Category[];
@@ -43,7 +45,7 @@ export type PosState = {
   addStaff: (input: { name: string; id: string; pin: string; abn?: string }) => "ok" | "short" | "taken";
   updateStaff: (id: string, patch: Partial<Pick<Staff, "name" | "abn">>) => void;
   removeStaff: (id: string) => void;
-  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo">>) => void;
+  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour">>) => void;
   signIn: (id: string, pin: string) => boolean;
   signOut: () => void;
   setService: (service: Service) => void;
@@ -73,6 +75,8 @@ export const usePos = create<PosState>()(
       address: "G03/21 Challis St, Dickson ACT 2602",
       accent: "#2563eb",
       lang: "en",
+      openHour: 5,
+      closeHour: 22,
       staff: [],
       logs: [],
       categories: catalog.categories,
@@ -282,7 +286,7 @@ export const usePos = create<PosState>()(
       },
       clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
     }),
-    { name: "apex-pos-v4", skipHydration: true },
+    { name: "apex-pos-v5", skipHydration: true },
   ),
 );
 

@@ -184,7 +184,7 @@ export const copy = {
     roleManager: "Manager",
     roleCashier: "Cashier",
     remove: "Remove",
-    tablesInSettings: "Tables are in Settings",
+    chartHours: "Chart hours",
     abn: "ABN",
     loginLog: "Login log",
     loggedIn: "In",
@@ -293,7 +293,7 @@ export const copy = {
     roleManager: "經理",
     roleCashier: "收銀員",
     remove: "移除",
-    tablesInSettings: "桌位喺設定入面",
+    chartHours: "營業圖時間",
     abn: "ABN",
     loginLog: "登入記錄",
     loggedIn: "入",
@@ -483,18 +483,20 @@ function sameDay(a: number, b: number) {
   return da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
 }
 
-export function buildReport(sales: Sale[], period: Period, lang: Lang, now = Date.now()) {
+export function buildReport(sales: Sale[], period: Period, lang: Lang, now = Date.now(), openHour = 5, closeHour = 22) {
   const points: { label: string; value: number }[] = [];
   const inRange: Sale[] = [];
+  const from = Math.max(0, Math.min(23, openHour));
+  const to = Math.max(from, Math.min(23, closeHour));
 
   if (period === "day") {
-    for (let h = 5; h <= 22; h++) {
+    for (let h = from; h <= to; h++) {
       const label =
         lang === "zh"
-          ? h === 5
+          ? h === from && from === 5
             ? "5:30"
             : `${h}時`
-          : h === 5
+          : h === from && from === 5
             ? "5:30am"
             : h < 12
               ? `${h}am`

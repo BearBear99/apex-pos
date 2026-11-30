@@ -95,6 +95,8 @@ function SettingsView() {
   const address = usePos((s) => s.address);
   const accent = usePos((s) => s.accent);
   const logo = usePos((s) => s.logo);
+  const openHour = usePos((s) => s.openHour);
+  const closeHour = usePos((s) => s.closeHour);
   const update = usePos((s) => s.updateSettings);
   const signOut = usePos((s) => s.signOut);
   const staff = usePos((s) => currentStaff(s));
@@ -164,6 +166,29 @@ function SettingsView() {
                   if (!file) return;
                   void fileToDataUrl(file, 240).then((next) => update({ logo: next })).catch(() => undefined);
                 }}
+              />
+            </label>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-line bg-card p-4">
+          <p className="text-sm font-semibold">{t(lang, "chartHours")}</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold text-muted">From</span>
+              <input
+                type="time"
+                value={`${String(openHour ?? 5).padStart(2, "0")}:30`}
+                onChange={(e) => update({ openHour: Number(e.target.value.slice(0, 2)) })}
+                className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold text-muted">To</span>
+              <input
+                type="time"
+                value={`${String(closeHour ?? 22).padStart(2, "0")}:00`}
+                onChange={(e) => update({ closeHour: Number(e.target.value.slice(0, 2)) })}
+                className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
               />
             </label>
           </div>
