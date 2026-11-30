@@ -6,6 +6,7 @@
   "background_color": "#f4f6f8",
   "theme_color": "#f4f6f8",
   "icons": [
-    { "src": "/apex-logo.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/apex-mark.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon-32.png", "sizes": "32x32", "type": "image/png" }
   ]
 }
