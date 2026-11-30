@@ -147,6 +147,24 @@ export function Login() {
   const [id, setId] = useState("");
   const [pin, setPin] = useState("");
   const [bad, setBad] = useState(false);
+  const welcome = t(lang, "welcome");
+  const [shown, setShown] = useState("");
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setShown(welcome);
+      return;
+    }
+    setShown("");
+    let i = 0;
+    const timer = window.setInterval(() => {
+      i += 1;
+      setShown(welcome.slice(0, i));
+      if (i >= welcome.length) window.clearInterval(timer);
+    }, 48);
+    return () => window.clearInterval(timer);
+  }, [welcome]);
 
   const value = step === "id" ? id : pin;
 
@@ -199,25 +217,31 @@ export function Login() {
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
 
   return (
-    <div className="grid h-dvh place-items-center bg-paper px-4 py-6">
+    <div className="grid h-dvh place-items-center bg-paper px-4 py-8">
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <Wordmark className="h-16" />
-          <div>
-            <p className="text-lg font-extrabold">{storeName}</p>
-            <p className="text-sm text-muted">{step === "id" ? t(lang, "enterId") : t(lang, "password")}</p>
+        <div className="mb-8 flex flex-col items-center gap-4 text-center">
+          <Wordmark className="h-14" />
+          <h1 className="min-h-8 text-2xl font-semibold tracking-tight text-ink">
+            {shown}
+            <span className="ml-0.5 inline-block h-6 w-0.5 translate-y-0.5 bg-accent motion-safe:animate-pulse" />
+          </h1>
+          <div className="space-y-0.5">
+            <p className="text-base font-medium tracking-wide text-ink">{storeName}</p>
+            <p className="text-xs font-medium tracking-widest text-muted uppercase">
+              {step === "id" ? t(lang, "enterId") : t(lang, "password")}
+            </p>
           </div>
         </div>
         <div
           className={cn(
-            "mb-4 flex h-14 items-center justify-center rounded-2xl border bg-card text-2xl font-bold tracking-[0.3em]",
+            "mb-5 flex h-16 items-center justify-center rounded-2xl border bg-card text-2xl font-semibold tracking-[0.4em] shadow-sm",
             bad ? "border-accent" : "border-line",
           )}
         >
           {step === "pin" ? "•".repeat(value.length) || " " : value || " "}
         </div>
-        {bad ? <p className="mb-3 text-center text-sm font-semibold text-accent">{t(lang, "badLogin")}</p> : null}
-        <div className="grid grid-cols-3 gap-2">
+        {bad ? <p className="mb-3 text-center text-sm font-medium text-accent">{t(lang, "badLogin")}</p> : null}
+        <div className="grid grid-cols-3 gap-2.5">
           {keys.map((key) => (
             <button
               key={key}
@@ -227,14 +251,14 @@ export function Login() {
                 else if (key === "⌫") backspace();
                 else push(key);
               }}
-              className="grid h-14 place-items-center rounded-2xl border border-line bg-card text-xl font-semibold active:bg-paper"
+              className="grid h-16 place-items-center rounded-2xl border border-line bg-card text-xl font-medium shadow-sm transition active:scale-[0.97] active:bg-paper"
               aria-label={key === "C" ? t(lang, "clear") : key === "⌫" ? t(lang, "back") : key}
             >
               {key === "⌫" ? <Delete className="size-5" /> : key}
             </button>
           ))}
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
           {step === "pin" ? (
             <button
               type="button"
@@ -243,14 +267,14 @@ export function Login() {
                 setPin("");
                 setBad(false);
               }}
-              className="h-12 rounded-xl border border-line bg-card text-sm font-semibold"
+              className="h-12 rounded-xl border border-line bg-card text-sm font-medium"
             >
               {t(lang, "back")}
             </button>
           ) : (
             <span />
           )}
-          <button type="button" onClick={submit} className="h-12 rounded-xl bg-accent text-sm font-semibold text-on-accent">
+          <button type="button" onClick={submit} className="h-12 rounded-xl bg-accent text-sm font-semibold text-on-accent shadow-sm">
             {t(lang, "ok")}
           </button>
         </div>
