@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { catName, fileToDataUrl, itemName, money, t, type MenuItem } from "@/lib/pos/model";
 import { currentStaff, usePos } from "@/lib/pos/store";
 import { ItemGlyph } from "@/components/pos/chrome";
@@ -12,15 +12,28 @@ export function MenuView() {
   const saveItem = usePos((s) => s.saveItem);
   const deleteItem = usePos((s) => s.deleteItem);
   const addCategory = usePos((s) => s.addCategory);
+  const renameCategory = usePos((s) => s.renameCategory);
   const manager = staff?.role === "manager";
   const [editing, setEditing] = useState<MenuItem | "new" | null>(null);
+  const [query, setQuery] = useState("");
   const [catEn, setCatEn] = useState("");
   const [catZh, setCatZh] = useState("");
 
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) =>
+      [item.nameEn, item.nameZh, item.sku, item.descEn, item.descZh].some((v) => v?.toLowerCase().includes(q)),
+    );
+  }, [items, query]);
+
   return (
     <div className="h-full overflow-y-auto px-4 pt-4 pb-28 lg:pb-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold">{t(lang, "menu")}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-extrabold">{t(lang, "menuTitle")}</h1>
+          <p className="mt-1 text-sm text-muted">{t(lang, "menuHint")}</p>
+        </div>
         {manager ? (
           <button
             type="button"
@@ -31,6 +44,17 @@ export function MenuView() {
             {t(lang, "addItem")}
           </button>
         ) : null}
+      </div>
+      <div className="mt-4 flex items-center gap-2">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3">
+          <Search className="size-4 shrink-0 text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t(lang, "searchItems")}
+            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+        </label>
       </div>
       {!manager ? (
         <p className="mt-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-3 py-3 text-sm font-medium">
@@ -64,42 +88,104 @@ export function MenuView() {
           </button>
         </form>
       )}
-      <ul className="mt-4 flex flex-col gap-2">
-        {items.map((item) => {
-          const cat = categories.find((c) => c.id === item.categoryId);
-          return (
-            <li key={item.id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
-              {item.image ? (
-                <img src={item.image} alt="" className="size-12 rounded-xl object-cover" />
-              ) : (
-                <span
-                  className="grid size-12 place-items-center rounded-xl"
-                  style={{ background: `color-mix(in srgb, ${cat?.color ?? "#2563eb"} 14%, white)`, color: cat?.color }}
+      {manager ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <label key={cat.id} className="flex items-center gap-1 rounded-full border border-line bg-card px-2 py-1 text-xs">
+              <span className="size-2.5 rounded-full" style={{ background: cat.color }} />
+              <input
+                defaultValue={catName(cat, lang)}
+                onBlur={(e) => {
+                  const next = e.target.value.trim();
+                  if (!next) return;
+                  if (lang === "zh") renameCategory(cat.id, cat.nameEn, next);
+                  else renameCategory(cat.id, next, cat.nameZh);
+                }}
+                className="w-24 bg-transparent outline-none"
+              />
+            </label>
+          ))}
+        </div>
+      ) : null}
+      <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-card">
+        <div className="hidden grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr_auto] gap-3 border-b border-line px-3 py-2 text-xs font-semibold text-muted sm:grid">
+          <span>{t(lang, "menu")}</span>
+          <span>{t(lang, "category")}</span>
+          <span>{t(lang, "price")}</span>
+          <span>{t(lang, "status")}</span>
+          <span className="w-11" />
+        </div>
+        {shown.length === 0 ? (
+          <p className="px-3 py-6 text-sm text-muted">{t(lang, "noMatch")}</p>
+        ) : (
+          <ul>
+            {shown.map((item) => {
+              const cat = categories.find((c) => c.id === item.categoryId);
+              const on = item.active !== false;
+              return (
+                <li
+                  key={item.id}
+                  className="grid items-center gap-3 border-b border-line px-3 py-3 last:border-0 sm:grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr_auto]"
                 >
-                  <ItemGlyph icon={item.icon} className="size-5" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{itemName(item, lang)}</p>
-                <p className="text-sm text-muted">${money(item.price)}</p>
-              </div>
-              {cat ? (
-                <span
-                  className="hidden rounded-full px-2 py-1 text-xs font-semibold sm:inline"
-                  style={{ background: `color-mix(in srgb, ${cat.color} 14%, white)`, color: cat.color }}
-                >
-                  {catName(cat, lang)}
-                </span>
-              ) : null}
-              {manager ? (
-                <button type="button" aria-label={t(lang, "editItem")} onClick={() => setEditing(item)} className="grid size-11 place-items-center rounded-xl border border-line">
-                  <Pencil className="size-4" />
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                  <div className="flex min-w-0 items-center gap-3">
+                    {item.image ? (
+                      <img src={item.image} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                      <span
+                        className="grid size-12 shrink-0 place-items-center rounded-xl"
+                        style={{
+                          background: `color-mix(in srgb, ${cat?.color ?? "#2563eb"} 14%, white)`,
+                          color: cat?.color,
+                        }}
+                      >
+                        <ItemGlyph icon={item.icon} className="size-5" />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{itemName(item, lang)}</p>
+                      <p className="truncate text-sm text-muted">
+                        {(lang === "zh" ? item.descZh : item.descEn) || " "}
+                      </p>
+                    </div>
+                  </div>
+                  {cat ? (
+                    <span
+                      className="w-fit rounded-full px-2 py-1 text-xs font-semibold"
+                      style={{ background: `color-mix(in srgb, ${cat.color} 14%, white)`, color: cat.color }}
+                    >
+                      {catName(cat, lang)}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="font-semibold">${money(item.price)}</span>
+                  <span className={on ? "text-sm font-semibold text-accent" : "text-sm font-semibold text-muted"}>
+                    {on ? t(lang, "active") : t(lang, "inactive")}
+                  </span>
+                  {manager ? (
+                    <button
+                      type="button"
+                      aria-label={t(lang, "editItem")}
+                      onClick={() => setEditing(item)}
+                      className="grid size-11 place-items-center rounded-xl border border-line"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <div className="mt-4 flex items-start gap-3 rounded-2xl bg-accent-soft px-3 py-3">
+        <div>
+          <p className="text-sm font-semibold">{t(lang, "skipTip")}</p>
+          <p className="text-sm text-muted">{t(lang, "skipTipBody")}</p>
+        </div>
+      </div>
       {editing ? (
         <ItemEditor
           item={editing === "new" ? null : editing}
@@ -133,8 +219,11 @@ function ItemEditor({
   const categories = usePos((s) => s.categories);
   const [nameEn, setNameEn] = useState(item?.nameEn ?? "");
   const [nameZh, setNameZh] = useState(item?.nameZh ?? "");
+  const [descEn, setDescEn] = useState(item?.descEn ?? "");
+  const [descZh, setDescZh] = useState(item?.descZh ?? "");
   const [price, setPrice] = useState(item ? String(item.price) : "");
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? categories[0]?.id ?? "");
+  const [active, setActive] = useState(item?.active !== false);
   const [image, setImage] = useState<string | undefined>(item?.image);
   const [error, setError] = useState(false);
 
@@ -164,10 +253,14 @@ function ItemEditor({
               id: item?.id ?? crypto.randomUUID(),
               nameEn: nameEn.trim(),
               nameZh: nameZh.trim(),
+              descEn: descEn.trim() || undefined,
+              descZh: descZh.trim() || undefined,
               price: +amount.toFixed(2),
               categoryId,
               image,
               icon,
+              active,
+              sku: item?.sku,
             },
             !item,
           );
@@ -177,6 +270,8 @@ function ItemEditor({
         <div className="mt-4 flex flex-col gap-3">
           <Input label={t(lang, "nameEn")} value={nameEn} onChange={setNameEn} />
           <Input label={t(lang, "nameZh")} value={nameZh} onChange={setNameZh} />
+          <Input label="Description" value={descEn} onChange={setDescEn} />
+          <Input label="中文描述" value={descZh} onChange={setDescZh} />
           <Input label={t(lang, "price")} value={price} onChange={setPrice} inputMode="decimal" />
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "category")}</span>
@@ -191,6 +286,10 @@ function ItemEditor({
                 </option>
               ))}
             </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4" />
+            {t(lang, "active")}
           </label>
           <div className="flex items-center gap-3">
             <span className="grid size-14 place-items-center overflow-hidden rounded-2xl border border-line bg-paper text-xs text-muted">
@@ -215,11 +314,16 @@ function ItemEditor({
               </button>
             ) : null}
           </div>
+          <p className="text-sm text-muted">{t(lang, "skipTipBody")}</p>
           {error ? <p className="text-sm font-semibold text-accent">{t(lang, "needName")}</p> : null}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {item ? (
-            <button type="button" onClick={() => onDelete(item.id)} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => onDelete(item.id)}
+              className="inline-flex h-12 items-center justify-center gap-1 rounded-xl border border-line text-sm font-semibold"
+            >
               <Trash2 className="size-4" />
               {t(lang, "delete")}
             </button>
@@ -246,7 +350,7 @@ function Input({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  inputMode?: "decimal" | "text";
+  inputMode?: "decimal";
 }) {
   return (
     <label className="block">

@@ -11,14 +11,11 @@ export function OrderView({ onPay }: { onPay: () => void }) {
   const items = usePos((s) => s.items);
   const service = usePos((s) => s.service);
   const setService = usePos((s) => s.setService);
-  const tables = usePos((s) => s.tables);
-  const tableId = usePos((s) => s.tableId);
-  const setTable = usePos((s) => s.setTable);
   const addToCart = usePos((s) => s.addToCart);
   const cart = usePos((s) => s.cart);
   const [filter, setFilter] = useState("all");
 
-  const visible = items.filter((item) => filter === "all" || item.categoryId === filter);
+  const visible = items.filter((item) => item.active !== false && (filter === "all" || item.categoryId === filter));
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const total = cart.reduce((s, l) => s + l.unit * l.qty, 0);
 
@@ -26,38 +23,31 @@ export function OrderView({ onPay }: { onPay: () => void }) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3 px-4 pt-4">
         <h1 className="text-xl font-extrabold">{t(lang, "orders")}</h1>
-        <div className="grid grid-cols-2 rounded-xl bg-paper p-1">
-          {(["dine", "takeaway"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => setService(mode)}
-              className={cn(
-                "h-9 rounded-lg px-3 text-sm font-semibold",
-                service === mode ? "bg-card text-ink shadow-sm" : "text-muted",
-              )}
-            >
-              {t(lang, mode)}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setService("takeaway")}
+            className={cn(
+              "h-10 rounded-xl px-4 text-sm font-semibold",
+              service === "takeaway" ? "bg-accent text-on-accent" : "bg-card text-muted border border-line",
+            )}
+          >
+            {t(lang, "takeaway")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setService("dine")}
+            className={cn(
+              "h-8 rounded-lg px-2.5 text-xs font-semibold",
+              service === "dine" ? "bg-accent text-on-accent" : "bg-card text-muted border border-line",
+            )}
+          >
+            {t(lang, "dine")}
+          </button>
         </div>
       </div>
       {service === "dine" ? (
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4">
-          {tables.map((tb) => (
-            <button
-              key={tb.id}
-              type="button"
-              onClick={() => setTable(tb.id)}
-              className={cn(
-                "h-10 shrink-0 rounded-full px-4 text-sm font-semibold",
-                tableId === tb.id ? "bg-accent text-on-accent" : "bg-card text-ink border border-line",
-              )}
-            >
-              {tb.name}
-            </button>
-          ))}
-        </div>
+        <p className="mt-2 px-4 text-xs text-muted">{t(lang, "tablesInSettings")}</p>
       ) : null}
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4">
         <FilterChip on={filter === "all"} label={t(lang, "all")} color="var(--color-accent)" onClick={() => setFilter("all")} />

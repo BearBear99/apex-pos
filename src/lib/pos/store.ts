@@ -14,6 +14,7 @@ import {
   type Sale,
   type Service,
   type Size,
+  type LoginLog,
   type Staff,
 } from "@/lib/pos/model";
 
@@ -27,6 +28,7 @@ export type PosState = {
   lang: Lang;
   logo?: string;
   staff: Staff[];
+  logs: LoginLog[];
   categories: Category[];
   items: MenuItem[];
   tables: FloorTable[];
@@ -38,7 +40,8 @@ export type PosState = {
   cart: CartLine[];
   cartOpenedAt: number | null;
   createManager: (input: { name: string; id: string; pin: string; storeName: string }) => boolean;
-  addStaff: (input: { name: string; id: string; pin: string }) => "ok" | "short" | "taken";
+  addStaff: (input: { name: string; id: string; pin: string; abn?: string }) => "ok" | "short" | "taken";
+  updateStaff: (id: string, patch: Partial<Pick<Staff, "name" | "abn">>) => void;
   removeStaff: (id: string) => void;
   updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo">>) => void;
   signIn: (id: string, pin: string) => boolean;
@@ -54,6 +57,7 @@ export type PosState = {
   saveItem: (item: MenuItem, isNew: boolean) => void;
   deleteItem: (id: string) => void;
   addCategory: (nameEn: string, nameZh: string) => void;
+  renameCategory: (id: string, nameEn: string, nameZh: string) => void;
   moveTable: (id: string, x: number, y: number) => void;
   renameTable: (id: string, name: string) => void;
   addTable: () => void;
@@ -70,13 +74,14 @@ export const usePos = create<PosState>()(
       accent: "#2563eb",
       lang: "en",
       staff: [],
+      logs: [],
       categories: catalog.categories,
       items: catalog.items,
       tables: defaultTables(),
       sales: seedSales(catalog.items),
       serial: 8746,
       sessionId: null,
-      service: "dine",
+      service: "takeaway",
       tableId: "t1",
       cart: [],
       cartOpenedAt: null,
@@ -92,16 +97,20 @@ export const usePos = create<PosState>()(
         });
         return true;
       },
-      addStaff: ({ name, id, pin }) => {
+      addStaff: ({ name, id, pin, abn }) => {
         const staffId = id.trim();
         const password = pin.trim();
         if (staffId.length < 3 || password.length < 4) return "short";
         if (get().staff.some((s) => s.id === staffId)) return "taken";
         set({
-          staff: [...get().staff, { id: staffId, name: name.trim() || staffId, pin: password, role: "cashier" }],
+          staff: [...get().staff, { id: staffId, name: name.trim() || staffId, pin: password, role: "cashier", abn: abn?.trim() || undefined }],
         });
         return "ok";
       },
+      updateStaff: (id, patch) =>
+        set({
+          staff: get().staff.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+        }),
       removeStaff: (id) => {
         const current = get();
         if (current.sessionId === id) return;
@@ -115,10 +124,22 @@ export const usePos = create<PosState>()(
       signIn: (id, pin) => {
         const staff = get().staff.find((s) => s.id === id && s.pin === pin);
         if (!staff) return false;
-        set({ sessionId: staff.id });
+        const log: LoginLog = { id: crypto.randomUUID(), staffId: staff.id, name: staff.name, at: Date.now(), type: "in" };
+        set({ sessionId: staff.id, logs: [log, ...get().logs].slice(0, 200) });
         return true;
       },
-      signOut: () => set({ sessionId: null, cart: [], cartOpenedAt: null }),
+      signOut: () => {
+        const s = get();
+        const staff = s.staff.find((x) => x.id === s.sessionId);
+        const log: LoginLog = {
+          id: crypto.randomUUID(),
+          staffId: s.sessionId ?? "",
+          name: staff?.name ?? "Staff",
+          at: Date.now(),
+          type: "out",
+        };
+        set({ sessionId: null, cart: [], cartOpenedAt: null, logs: [log, ...s.logs].slice(0, 200) });
+      },
       setService: (service) => set({ service }),
       setTable: (id) => set({ tableId: id, service: "dine" }),
       addToCart: (itemId) => {
@@ -228,6 +249,13 @@ export const usePos = create<PosState>()(
           ],
         });
       },
+      renameCategory: (id, nameEn, nameZh) => {
+        const en = nameEn.trim();
+        if (!en) return;
+        set({
+          categories: get().categories.map((c) => (c.id === id ? { ...c, nameEn: en, nameZh: nameZh.trim() || en } : c)),
+        });
+      },
       moveTable: (id, x, y) =>
         set({
           tables: get().tables.map((tb) => (tb.id === id ? { ...tb, x, y } : tb)),
@@ -254,7 +282,7 @@ export const usePos = create<PosState>()(
       },
       clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
     }),
-    { name: "apex-pos-v2", skipHydration: true },
+    { name: "apex-pos-v3", skipHydration: true },
   ),
 );
 

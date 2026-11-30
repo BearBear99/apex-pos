@@ -61,7 +61,6 @@ function Workspace() {
       <SideNav tab={tab} setTab={setTab} lang={lang} />
       <main className="min-w-0 flex-1">
         {tab === "order" ? <OrderView onPay={() => setPayOpen(true)} /> : null}
-        {tab === "tables" ? <FloorView /> : null}
         {tab === "sales" ? <SalesView /> : null}
         {tab === "menu" ? <MenuView /> : null}
         {tab === "settings" ? <SettingsView /> : null}
@@ -141,7 +140,7 @@ function SettingsView() {
                 type="button"
                 aria-label={swatch.id}
                 onClick={() => update({ accent: swatch.hex })}
-                className="grid size-11 place-items-center rounded-full"
+                className="grid size-6 place-items-center rounded-full"
                 style={{ background: swatch.hex }}
               >
                 {accent === swatch.hex ? <Check className="size-5 text-on-accent" /> : null}
@@ -163,6 +162,15 @@ function SettingsView() {
           />
         </label>
         {staff?.role === "manager" ? <StaffPanel /> : null}
+        {staff?.role === "manager" ? (
+          <div className="rounded-2xl border border-line bg-card p-4">
+            <h2 className="text-base font-extrabold">{t(lang, "tables")}</h2>
+            <p className="mt-1 text-xs text-muted">{t(lang, "tablesHint")}</p>
+            <div className="mt-3">
+              <FloorView />
+            </div>
+          </div>
+        ) : null}
         <div className="rounded-2xl border border-line bg-card px-4 py-3">
           <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>
           <p className="text-sm text-muted">{t(lang, "eftposHint")}</p>
@@ -179,12 +187,15 @@ function SettingsView() {
 function StaffPanel() {
   const lang = usePos((s) => s.lang);
   const people = usePos((s) => s.staff);
+  const logs = usePos((s) => s.logs);
   const addStaff = usePos((s) => s.addStaff);
+  const updateStaff = usePos((s) => s.updateStaff);
   const removeStaff = usePos((s) => s.removeStaff);
   const sessionId = usePos((s) => s.sessionId);
   const [name, setName] = useState("");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
+  const [abn, setAbn] = useState("");
   const [note, setNote] = useState<"ok" | "short" | "taken" | null>(null);
 
   return (
@@ -192,18 +203,29 @@ function StaffPanel() {
       <h2 className="text-base font-extrabold">{t(lang, "staffList")}</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {people.map((person) => (
-          <li key={person.id} className="flex items-center justify-between gap-3 text-sm">
-            <span>
-              <span className="font-semibold">{person.name}</span>
-              <span className="text-muted"> · {person.id}</span>
-            </span>
-            {person.id !== sessionId ? (
-              <button type="button" onClick={() => removeStaff(person.id)} className="h-10 rounded-lg border border-line px-3 font-semibold">
-                {t(lang, "remove")}
-              </button>
-            ) : (
-              <span className="text-xs font-semibold text-accent">{t(lang, "roleManager")}</span>
-            )}
+          <li key={person.id} className="flex flex-col gap-1 rounded-xl border border-line px-3 py-2 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span>
+                <span className="font-semibold">{person.name}</span>
+                <span className="text-muted"> · {person.id}</span>
+              </span>
+              {person.id !== sessionId ? (
+                <button type="button" onClick={() => removeStaff(person.id)} className="h-8 rounded-lg border border-line px-2 text-xs font-semibold">
+                  {t(lang, "remove")}
+                </button>
+              ) : (
+                <span className="text-xs font-semibold text-accent">{t(lang, "roleManager")}</span>
+              )}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted">
+              {t(lang, "abn")}
+              <input
+                defaultValue={person.abn ?? ""}
+                onBlur={(e) => updateStaff(person.id, { abn: e.target.value.trim() })}
+                className="h-8 flex-1 rounded-lg border border-line bg-paper px-2 text-sm text-ink outline-none"
+                placeholder="—"
+              />
+            </label>
           </li>
         ))}
       </ul>
@@ -211,18 +233,20 @@ function StaffPanel() {
         className="mt-4 flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          const result = addStaff({ name, id: staffId, pin });
+          const result = addStaff({ name, id: staffId, pin, abn });
           setNote(result);
           if (result === "ok") {
             setName("");
             setStaffId("");
             setPin("");
+            setAbn("");
           }
         }}
       >
         <Field label={t(lang, "yourName")} value={name} onChange={setName} />
         <Field label={t(lang, "enterId")} value={staffId} onChange={(value) => setStaffId(value.replace(/\D/g, "").slice(0, 6))} />
         <Field label={t(lang, "password")} value={pin} onChange={(value) => setPin(value.replace(/\D/g, "").slice(0, 6))} />
+        <Field label={t(lang, "abn")} value={abn} onChange={setAbn} />
         {note === "short" ? <p className="text-sm font-semibold text-accent">{t(lang, "pinShort")}</p> : null}
         {note === "taken" ? <p className="text-sm font-semibold text-accent">{t(lang, "idTaken")}</p> : null}
         {note === "ok" ? <p className="text-sm font-semibold text-accent">{t(lang, "staffAdded")}</p> : null}
@@ -230,6 +254,20 @@ function StaffPanel() {
           {t(lang, "addStaff")}
         </button>
       </form>
+      <div className="mt-4">
+        <h3 className="text-sm font-extrabold">{t(lang, "loginLog")}</h3>
+        <ul className="mt-2 flex max-h-40 flex-col gap-1 overflow-y-auto text-xs">
+          {logs.slice(0, 20).map((log) => (
+            <li key={log.id} className="flex justify-between gap-2 text-muted">
+              <span>
+                {log.name} · {log.type === "in" ? t(lang, "loggedIn") : t(lang, "loggedOut")}
+              </span>
+              <span>{new Date(log.at).toLocaleString()}</span>
+            </li>
+          ))}
+          {logs.length === 0 ? <li className="text-muted">—</li> : null}
+        </ul>
+      </div>
     </div>
   );
 }

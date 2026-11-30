@@ -3,7 +3,6 @@ import {
   Croissant,
   CupSoda,
   IceCreamCone,
-  LayoutGrid,
   LineChart,
   Sandwich,
   Settings,
@@ -14,6 +13,7 @@ import {
 import { cn } from "@/lib/cn";
 import type { ItemIcon, Lang } from "@/lib/pos/model";
 import { t, type CopyKey } from "@/lib/pos/model";
+import { currentStaff, usePos } from "@/lib/pos/store";
 
 export function Wordmark({ className }: { className?: string }) {
   return <img src="/apex-logo.png" alt="Apex POS" className={cn("block h-10 w-auto max-w-full object-contain", className)} />;
@@ -36,13 +36,13 @@ export type TabId = "order" | "tables" | "sales" | "menu" | "settings";
 
 const TABS: { id: TabId; key: CopyKey; icon: LucideIcon }[] = [
   { id: "order", key: "orders", icon: ShoppingBag },
-  { id: "tables", key: "tables", icon: LayoutGrid },
   { id: "sales", key: "sales", icon: LineChart },
   { id: "menu", key: "menu", icon: UtensilsCrossed },
   { id: "settings", key: "settings", icon: Settings },
 ];
 
 export function SideNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) => void; lang: Lang }) {
+  const staff = usePos(currentStaff);
   return (
     <aside className="hidden h-full w-56 shrink-0 flex-col border-r border-line bg-card px-3 py-5 lg:flex">
       <div className="px-2 pb-6">
@@ -68,6 +68,17 @@ export function SideNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) 
           );
         })}
       </nav>
+      {staff ? (
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+            {staff.name.slice(0, 2).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{staff.name}</p>
+            <p className="text-xs text-muted">{staff.role === "manager" ? t(lang, "roleManager") : t(lang, "roleCashier")}</p>
+          </div>
+        </div>
+      ) : null}
     </aside>
   );
 }
@@ -75,7 +86,7 @@ export function SideNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) 
 export function BottomNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) => void; lang: Lang }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <div className="grid grid-cols-5">
+      <div className="grid grid-cols-4">
         {TABS.map((item) => {
           const Icon = item.icon;
           const on = tab === item.id;

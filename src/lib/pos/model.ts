@@ -21,6 +21,10 @@ export type MenuItem = {
   price: number;
   icon: ItemIcon;
   image?: string;
+  descEn?: string;
+  descZh?: string;
+  sku?: string;
+  active?: boolean;
 };
 
 export type Staff = {
@@ -28,6 +32,15 @@ export type Staff = {
   name: string;
   pin: string;
   role: Role;
+  abn?: string;
+};
+
+export type LoginLog = {
+  id: string;
+  staffId: string;
+  name: string;
+  at: number;
+  type: "in" | "out";
 };
 
 export type FloorTable = {
@@ -135,6 +148,15 @@ export const copy = {
     peak: "Busiest",
     addItem: "Add item",
     editItem: "Edit item",
+    searchItems: "Search menu items...",
+    menuTitle: "Menu Management",
+    menuHint: "Create, organize and manage your menu items and categories.",
+    status: "Status",
+    active: "Active",
+    inactive: "Inactive",
+    skipTip: "Tip: You can skip images for items.",
+    skipTipBody: "Leave the photo empty when adding or editing. The till stays light.",
+    noMatch: "No items match.",
     save: "Save",
     cancel: "Cancel",
     delete: "Delete",
@@ -162,6 +184,12 @@ export const copy = {
     roleManager: "Manager",
     roleCashier: "Cashier",
     remove: "Remove",
+    tablesInSettings: "Tables are in Settings",
+    abn: "ABN",
+    loginLog: "Login log",
+    loggedIn: "In",
+    loggedOut: "Out",
+    rename: "Rename",
     needName: "Add a name and a price.",
     top: "Top items",
     none: "None yet",
@@ -229,6 +257,15 @@ export const copy = {
     peak: "最旺",
     addItem: "新增菜品",
     editItem: "編輯菜品",
+    searchItems: "搜尋菜品...",
+    menuTitle: "菜品管理",
+    menuHint: "新增、整理同管理菜品同分類。",
+    status: "狀態",
+    active: "上架",
+    inactive: "下架",
+    skipTip: "提示：菜品可以不加圖片。",
+    skipTipBody: "新增或編輯時唔使放相，點單畫面會更輕。",
+    noMatch: "搵唔到相符菜品。",
     save: "儲存",
     cancel: "取消",
     delete: "刪除",
@@ -256,6 +293,12 @@ export const copy = {
     roleManager: "經理",
     roleCashier: "收銀員",
     remove: "移除",
+    tablesInSettings: "桌位喺設定入面",
+    abn: "ABN",
+    loginLog: "登入記錄",
+    loggedIn: "入",
+    loggedOut: "出",
+    rename: "改名",
     needName: "請填名稱同價錢。",
     top: "最暢銷",
     none: "未有",
