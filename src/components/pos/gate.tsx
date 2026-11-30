@@ -115,103 +115,6 @@ export function Welcome({ onNext }: { onNext: (email: string, mode: "create" | "
     </div>
   );
 }
-  const lang = usePos((s) => s.lang);
-  const setLang = usePos((s) => s.updateSettings);
-  const full = t(lang, "welcome");
-  const [shown, setShown] = useState("");
-  const [email, setEmail] = useState("");
-  const [install, setInstall] = useState<BeforeInstallPromptEvent | null>(null);
-
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setShown(full);
-      return;
-    }
-    setShown("");
-    let i = 0;
-    const timer = window.setInterval(() => {
-      i += 1;
-      setShown(full.slice(0, i));
-      if (i >= full.length) window.clearInterval(timer);
-    }, 55);
-    return () => window.clearInterval(timer);
-  }, [full]);
-
-  useEffect(() => {
-    function onPrompt(e: Event) {
-      e.preventDefault();
-      setInstall(e as BeforeInstallPromptEvent);
-    }
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
-
-  async function download() {
-    if (install) {
-      await install.prompt();
-      return;
-    }
-    window.alert(lang === "zh" ? "右上角三點 → 安裝 Apex POS" : "Use the menu: Install Apex POS");
-  }
-
-  return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-card px-6 py-8">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/10 via-transparent to-transparent" />
-      <div className="relative flex items-center justify-between">
-        <Wordmark className="motion-safe:animate-[fade_0.6s_ease]" />
-        <div className="flex rounded-xl border border-line p-1 text-xs font-semibold">
-          {(["en", "zh"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setLang({ lang: code })}
-              className={cn("h-8 rounded-lg px-2", lang === code ? "bg-accent text-on-accent" : "text-muted")}
-            >
-              {code === "en" ? "EN" : "繁"}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="relative flex flex-1 flex-col items-center justify-center text-center">
-        <h1 className="max-w-xl text-balance text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
-          {shown}
-          <span className="ml-1 inline-block h-8 w-0.5 translate-y-1 bg-accent motion-safe:animate-pulse sm:h-12" />
-        </h1>
-        <p className="mt-4 max-w-md text-base text-muted sm:text-lg">{t(lang, "tagline")}</p>
-        <form
-          className="mt-8 flex w-full max-w-xs flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!email.includes("@")) return;
-            onNext(email.trim());
-          }}
-        >
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            className="h-12 rounded-xl border border-line bg-card px-3 text-center text-base outline-none focus:border-accent"
-          />
-          <button type="submit" className="h-12 rounded-xl bg-accent text-base font-semibold text-on-accent transition active:scale-[0.98]">
-            {t(lang, "start")}
-          </button>
-        </form>
-        <button
-          type="button"
-          onClick={download}
-          className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold"
-        >
-          <Download className="size-4" />
-          {lang === "zh" ? "下載 App" : "Download app"}
-        </button>
-      </div>
-      <p className="relative text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
-    </div>
-  );
-}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -222,7 +125,7 @@ export function Setup({ email, mode }: { email: string; mode: "create" | "login"
   const signIn = usePos((s) => s.signIn);
   const update = usePos((s) => s.updateSettings);
   const lang = usePos((s) => s.lang);
-  const [formMode] = useState(mode);
+  const [formMode, setFormMode] = useState(mode);
   const [storeName, setStoreName] = useState("");
   const [name, setName] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -239,26 +142,26 @@ export function Setup({ email, mode }: { email: string; mode: "create" | "login"
         <div className="mt-6 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => setMode("login")}
-            className={cn("h-11 rounded-xl border text-sm font-semibold", mode === "login" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
+            onClick={() => setFormMode("login")}
+            className={cn("h-11 rounded-xl border text-sm font-semibold", formMode === "login" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
           >
             {lang === "zh" ? "登入" : "Sign in"}
           </button>
           <button
             type="button"
-            onClick={() => setMode("create")}
-            className={cn("h-11 rounded-xl border text-sm font-semibold", mode === "create" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
+            onClick={() => setFormMode("create")}
+            className={cn("h-11 rounded-xl border text-sm font-semibold", formMode === "create" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
           >
             {lang === "zh" ? "開設帳戶" : "Create account"}
           </button>
         </div>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{mode === "login" ? (lang === "zh" ? "登入" : "Sign in") : t(lang, "managerSetup")}</h1>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{formMode === "login" ? (lang === "zh" ? "登入" : "Sign in") : t(lang, "managerSetup")}</h1>
         <p className="mt-2 text-sm text-muted">{t(lang, "managerHint")}</p>
         <form
           className="mt-6 flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (mode === "login") {
+            if (formMode === "login") {
               const ok = signIn(staffId, pin);
               setError(!ok);
               return;
@@ -271,7 +174,7 @@ export function Setup({ email, mode }: { email: string; mode: "create" | "login"
             update({ email, reportOn: report, reportTime });
           }}
         >
-          {mode === "create" ? (
+          {formMode === "create" ? (
             <>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "yourName")}</span>
@@ -295,7 +198,7 @@ export function Setup({ email, mode }: { email: string; mode: "create" | "login"
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "password")}</span>
             <input value={pin} inputMode="numeric" type="password" onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
           </label>
-          {mode === "create" ? (
+          {formMode === "create" ? (
             <div className="rounded-2xl border border-line bg-card p-3">
               <label className="flex items-center justify-between text-sm font-semibold">
                 <span>{lang === "zh" ? "每日營業報告" : "Daily sales report"}</span>
