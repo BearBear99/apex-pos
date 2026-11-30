@@ -66,7 +66,6 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
     a.download = "Install Apex POS.bat";
     a.click();
     URL.revokeObjectURL(url);
-    setHint(lang === "zh" ? "已下載。雙擊 Install Apex POS.bat，桌面會有帶圖示嘅 Apex POS。" : "Downloaded. Double-click Install Apex POS.bat. A desktop icon will appear.");
   }
 
   return (
