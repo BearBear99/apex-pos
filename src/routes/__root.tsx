@@ -1,9 +1,19 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Apex POS";
+
+function RegisterSW() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js");
+    }
+  }, []);
+  return null;
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -33,6 +43,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
+        <RegisterSW />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />
