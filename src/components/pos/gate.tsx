@@ -73,9 +73,8 @@ export function Welcome({ onNext }: { onNext: () => void }) {
 
 export function Setup() {
   const createManager = usePos((s) => s.createManager);
-  const initialName = usePos((s) => s.storeName);
   const lang = usePos((s) => s.lang);
-  const [storeName, setStoreName] = useState(initialName);
+  const [storeName, setStoreName] = useState("");
   const [name, setName] = useState("");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");

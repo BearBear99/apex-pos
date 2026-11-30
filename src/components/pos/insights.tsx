@@ -10,12 +10,24 @@ export function SalesView() {
   const accent = usePos((s) => s.accent);
   const clearSamples = usePos((s) => s.clearSamples);
   const [period, setPeriod] = useState<Period>("day");
-  const report = buildReport(sales, period, lang);
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const when = period === "day" ? new Date(day).getTime() : Date.now();
+  const report = buildReport(sales, period, lang, when);
   const hasSample = sales.some((s) => s.sample);
 
   return (
     <div className="h-full overflow-y-auto px-4 pt-4 pb-28 lg:pb-6">
-      <h1 className="text-xl font-extrabold">{t(lang, "sales")}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-extrabold">{t(lang, "sales")}</h1>
+        {period === "day" ? (
+          <input
+            type="date"
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            className="h-10 rounded-xl border border-line bg-card px-3 text-sm outline-none"
+          />
+        ) : null}
+      </div>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {(["day", "week", "month"] as const).map((id) => (
           <button
@@ -43,7 +55,7 @@ export function SalesView() {
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={report.points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="var(--color-line)" vertical={false} />
-              <XAxis dataKey="label" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} interval={period === "month" ? 2 : 0} />
+              <XAxis dataKey="label" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} interval={period === "day" ? 2 : period === "month" ? 2 : 0} />
               <YAxis tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={36} />
               <Tooltip
                 formatter={(value) => [`$${money(Number(value))}`, t(lang, "totalSales")]}

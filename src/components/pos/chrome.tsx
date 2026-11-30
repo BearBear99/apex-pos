@@ -3,6 +3,7 @@ import {
   Croissant,
   CupSoda,
   IceCreamCone,
+  LayoutGrid,
   LineChart,
   Sandwich,
   Settings,
@@ -36,6 +37,7 @@ export type TabId = "order" | "tables" | "sales" | "menu" | "settings";
 
 const TABS: { id: TabId; key: CopyKey; icon: LucideIcon }[] = [
   { id: "order", key: "orders", icon: ShoppingBag },
+  { id: "tables", key: "tables", icon: LayoutGrid },
   { id: "sales", key: "sales", icon: LineChart },
   { id: "menu", key: "menu", icon: UtensilsCrossed },
   { id: "settings", key: "settings", icon: Settings },
@@ -43,10 +45,19 @@ const TABS: { id: TabId; key: CopyKey; icon: LucideIcon }[] = [
 
 export function SideNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) => void; lang: Lang }) {
   const staff = usePos(currentStaff);
+  const storeName = usePos((s) => s.storeName);
+  const logo = usePos((s) => s.logo);
   return (
     <aside className="hidden h-full w-56 shrink-0 flex-col border-r border-line bg-card px-3 py-5 lg:flex">
       <div className="px-2 pb-6">
-        <Wordmark />
+        {logo || storeName ? (
+          <div className="flex items-center gap-2">
+            {logo ? <img src={logo} alt="" className="size-9 rounded-lg object-cover" /> : null}
+            <span className="truncate text-base font-extrabold">{storeName || "Apex POS"}</span>
+          </div>
+        ) : (
+          <Wordmark />
+        )}
       </div>
       <nav className="flex flex-1 flex-col gap-1">
         {TABS.map((item) => {
@@ -86,7 +97,7 @@ export function SideNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) 
 export function BottomNav({ tab, setTab, lang }: { tab: TabId; setTab: (t: TabId) => void; lang: Lang }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {TABS.map((item) => {
           const Icon = item.icon;
           const on = tab === item.id;

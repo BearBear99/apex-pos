@@ -488,8 +488,8 @@ export function buildReport(sales: Sale[], period: Period, lang: Lang, now = Dat
   const inRange: Sale[] = [];
 
   if (period === "day") {
-    for (let h = 6; h <= 20; h++) {
-      const label = lang === "zh" ? `${h}時` : h < 12 ? `${h}am` : h === 12 ? "12pm" : `${h - 12}pm`;
+    for (let h = 0; h < 24; h++) {
+      const label = lang === "zh" ? `${h}時` : h === 0 ? "12am" : h < 12 ? `${h}am` : h === 12 ? "12pm" : `${h - 12}pm`;
       const value = sales
         .filter((s) => sameDay(s.at, now) && new Date(s.at).getHours() === h)
         .reduce((sum, s) => sum + s.total, 0);

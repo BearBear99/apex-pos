@@ -226,7 +226,8 @@ export function ReceiptSheet({
       >
         <article id="receipt-print" className="mx-auto w-full max-w-xs bg-card px-4 py-5 font-mono text-xs leading-5 text-ink">
           <h3 className="text-center text-sm font-bold tracking-wide">{storeName.toUpperCase()}</h3>
-          <p className="mt-2 text-center">{address}</p>
+          <p className="mt-1 text-center text-xs font-bold">TAX INVOICE</p>
+          <p className="mt-1 text-center">{address}</p>
           <p className="mt-3 text-center text-sm font-bold">{live.service === "dine" ? "Dine In" : "Takeaway"}</p>
           {live.table ? <p className="text-center">Table {live.table}</p> : null}
           <p className="mt-3">

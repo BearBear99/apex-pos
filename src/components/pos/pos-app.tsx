@@ -61,6 +61,7 @@ function Workspace() {
       <SideNav tab={tab} setTab={setTab} lang={lang} />
       <main className="min-w-0 flex-1">
         {tab === "order" ? <OrderView onPay={() => setPayOpen(true)} /> : null}
+        {tab === "tables" ? <FloorView /> : null}
         {tab === "sales" ? <SalesView /> : null}
         {tab === "menu" ? <MenuView /> : null}
         {tab === "settings" ? <SettingsView /> : null}
@@ -102,9 +103,6 @@ function SettingsView() {
     <div className="h-full overflow-y-auto px-4 pt-4 pb-28 lg:pb-6">
       <h1 className="text-xl font-extrabold">{t(lang, "settings")}</h1>
       <div className="mt-4 flex items-center gap-3">
-        <span className="grid size-14 place-items-center overflow-hidden rounded-2xl border border-line bg-card">
-          {logo ? <img src={logo} alt="" className="size-full object-cover" /> : <Wordmark className="h-8" />}
-        </span>
         <div>
           <p className="font-extrabold">{staff?.name}</p>
           <p className="text-sm text-muted">{staff?.role === "manager" ? t(lang, "roleManager") : t(lang, "roleCashier")}</p>
@@ -162,15 +160,6 @@ function SettingsView() {
           />
         </label>
         {staff?.role === "manager" ? <StaffPanel /> : null}
-        {staff?.role === "manager" ? (
-          <div className="rounded-2xl border border-line bg-card p-4">
-            <h2 className="text-base font-extrabold">{t(lang, "tables")}</h2>
-            <p className="mt-1 text-xs text-muted">{t(lang, "tablesHint")}</p>
-            <div className="mt-3">
-              <FloorView />
-            </div>
-          </div>
-        ) : null}
         <div className="rounded-2xl border border-line bg-card px-4 py-3">
           <p className="text-sm font-semibold">{t(lang, "eftpos")}</p>
           <p className="text-sm text-muted">{t(lang, "eftposHint")}</p>

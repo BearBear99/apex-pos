@@ -69,7 +69,7 @@ export const usePos = create<PosState>()(
   persist(
     (set, get) => ({
       setupDone: false,
-      storeName: "Brew and Brew",
+      storeName: "",
       address: "G03/21 Challis St, Dickson ACT 2602",
       accent: "#2563eb",
       lang: "en",
@@ -282,7 +282,7 @@ export const usePos = create<PosState>()(
       },
       clearSamples: () => set({ sales: get().sales.filter((s) => !s.sample) }),
     }),
-    { name: "apex-pos-v3", skipHydration: true },
+    { name: "apex-pos-v4", skipHydration: true },
   ),
 );
 

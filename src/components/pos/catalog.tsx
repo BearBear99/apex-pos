@@ -220,7 +220,6 @@ function ItemEditor({
   const [nameEn, setNameEn] = useState(item?.nameEn ?? "");
   const [nameZh, setNameZh] = useState(item?.nameZh ?? "");
   const [descEn, setDescEn] = useState(item?.descEn ?? "");
-  const [descZh, setDescZh] = useState(item?.descZh ?? "");
   const [price, setPrice] = useState(item ? String(item.price) : "");
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? categories[0]?.id ?? "");
   const [active, setActive] = useState(item?.active !== false);
@@ -254,7 +253,6 @@ function ItemEditor({
               nameEn: nameEn.trim(),
               nameZh: nameZh.trim(),
               descEn: descEn.trim() || undefined,
-              descZh: descZh.trim() || undefined,
               price: +amount.toFixed(2),
               categoryId,
               image,
@@ -271,7 +269,6 @@ function ItemEditor({
           <Input label={t(lang, "nameEn")} value={nameEn} onChange={setNameEn} />
           <Input label={t(lang, "nameZh")} value={nameZh} onChange={setNameZh} />
           <Input label="Description" value={descEn} onChange={setDescEn} />
-          <Input label="中文描述" value={descZh} onChange={setDescZh} />
           <Input label={t(lang, "price")} value={price} onChange={setPrice} inputMode="decimal" />
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "category")}</span>
