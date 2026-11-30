@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Delete } from "lucide-react";
+import { Delete, Download } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/pos/model";
 import { usePos } from "@/lib/pos/store";
@@ -18,6 +18,7 @@ export function Welcome({ onNext }: { onNext: () => void }) {
   const setLang = usePos((s) => s.updateSettings);
   const full = t(lang, "welcome");
   const [shown, setShown] = useState("");
+  const [install, setInstall] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,6 +35,23 @@ export function Welcome({ onNext }: { onNext: () => void }) {
     }, 55);
     return () => window.clearInterval(timer);
   }, [full]);
+
+  useEffect(() => {
+    function onPrompt(e: Event) {
+      e.preventDefault();
+      setInstall(e as BeforeInstallPromptEvent);
+    }
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+
+  async function download() {
+    if (install) {
+      await install.prompt();
+      return;
+    }
+    window.alert(lang === "zh" ? "右上角三點 → 安裝 Apex POS" : "Use the menu: Install Apex POS");
+  }
 
   return (
     <div className="flex h-dvh flex-col bg-card px-6 py-8">
@@ -65,72 +83,118 @@ export function Welcome({ onNext }: { onNext: () => void }) {
         >
           {t(lang, "start")}
         </button>
+        <button
+          type="button"
+          onClick={download}
+          className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold"
+        >
+          <Download className="size-4" />
+          {lang === "zh" ? "下載 App" : "Download app"}
+        </button>
       </div>
       <p className="text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
     </div>
   );
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
 export function Setup() {
   const createManager = usePos((s) => s.createManager);
+  const signIn = usePos((s) => s.signIn);
+  const update = usePos((s) => s.updateSettings);
   const lang = usePos((s) => s.lang);
+  const [mode, setMode] = useState<"create" | "login">("create");
   const [storeName, setStoreName] = useState("");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
+  const [report, setReport] = useState(true);
+  const [reportTime, setReportTime] = useState("21:30");
   const [error, setError] = useState(false);
 
   return (
     <div className="h-dvh overflow-y-auto bg-paper">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col px-5 py-8">
         <Wordmark className="h-14" />
-        <h1 className="mt-8 text-3xl font-extrabold tracking-tight">{t(lang, "managerSetup")}</h1>
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("login")}
+            className={cn("h-11 rounded-xl border text-sm font-semibold", mode === "login" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
+          >
+            {lang === "zh" ? "登入" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("create")}
+            className={cn("h-11 rounded-xl border text-sm font-semibold", mode === "create" ? "border-accent bg-accent text-on-accent" : "border-line bg-card")}
+          >
+            {lang === "zh" ? "開設帳戶" : "Create account"}
+          </button>
+        </div>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{mode === "login" ? (lang === "zh" ? "登入" : "Sign in") : t(lang, "managerSetup")}</h1>
         <p className="mt-2 text-sm text-muted">{t(lang, "managerHint")}</p>
         <form
           className="mt-6 flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (mode === "login") {
+              const ok = signIn(staffId, pin);
+              setError(!ok);
+              return;
+            }
             const ok = createManager({ name, id: staffId, pin, storeName });
-            setError(!ok);
+            if (!ok) {
+              setError(true);
+              return;
+            }
+            update({ email, reportOn: report, reportTime });
           }}
         >
+          {mode === "create" ? (
+            <>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "yourName")}</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "storeName")}</span>
+                <input value={storeName} onChange={(e) => setStoreName(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
+              </label>
+            </>
+          ) : null}
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "yourName")}</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "storeName")}</span>
-            <input
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-            />
+            <span className="mb-1.5 block text-sm font-semibold text-muted">Email</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "enterId")}</span>
-            <input
-              value={staffId}
-              inputMode="numeric"
-              onChange={(e) => setStaffId(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-            />
+            <input value={staffId} inputMode="numeric" onChange={(e) => setStaffId(e.target.value.replace(/\D/g, "").slice(0, 6))} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "password")}</span>
-            <input
-              value={pin}
-              inputMode="numeric"
-              type="password"
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-            />
+            <input value={pin} inputMode="numeric" type="password" onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent" />
           </label>
+          {mode === "create" ? (
+            <div className="rounded-2xl border border-line bg-card p-3">
+              <label className="flex items-center justify-between text-sm font-semibold">
+                <span>{lang === "zh" ? "每日營業報告" : "Daily sales report"}</span>
+                <input type="checkbox" checked={report} onChange={(e) => setReport(e.target.checked)} />
+              </label>
+              {report ? (
+                <label className="mt-2 block">
+                  <span className="mb-1.5 mt-2 block text-xs font-semibold text-muted">{lang === "zh" ? "發送時間" : "Send at"}</span>
+                  <input type="time" value={reportTime} onChange={(e) => setReportTime(e.target.value)} className="h-11 w-full rounded-xl border border-line px-3" />
+                </label>
+              ) : null}
+            </div>
+          ) : null}
           {error ? <p className="text-sm font-semibold text-accent">{t(lang, "pinShort")}</p> : null}
-          <button type="submit" className="h-12 rounded-xl bg-accent text-base font-semibold text-on-accent">
+          <button type="submit" className="mt-2 h-12 rounded-xl bg-accent text-base font-semibold text-on-accent">
             {t(lang, "continue")}
           </button>
         </form>

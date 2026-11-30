@@ -30,6 +30,9 @@ export type PosState = {
   openHour: number;
   closeHour: number;
   autoPrint: boolean;
+  email: string;
+  reportOn: boolean;
+  reportTime: string;
   staff: Staff[];
   logs: LoginLog[];
   categories: Category[];
@@ -46,7 +49,7 @@ export type PosState = {
   addStaff: (input: { name: string; id: string; pin: string; abn?: string }) => "ok" | "short" | "taken";
   updateStaff: (id: string, patch: Partial<Pick<Staff, "name" | "abn">>) => void;
   removeStaff: (id: string) => void;
-  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour" | "autoPrint">>) => void;
+  updateSettings: (patch: Partial<Pick<PosState, "storeName" | "address" | "accent" | "lang" | "logo" | "openHour" | "closeHour" | "autoPrint" | "email" | "reportOn" | "reportTime">>) => void;
   signIn: (id: string, pin: string) => boolean;
   signOut: () => void;
   setService: (service: Service) => void;
@@ -82,6 +85,9 @@ export const usePos = create<PosState>()(
       openHour: 5,
       closeHour: 22,
       autoPrint: false,
+      email: "",
+      reportOn: true,
+      reportTime: "21:30",
       staff: [],
       logs: [],
       categories: catalog.categories,
