@@ -124,7 +124,6 @@ export function Setup({ email }: { email: string }) {
   const [mode, setMode] = useState<"create" | "login">("create");
   const [storeName, setStoreName] = useState("");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
   const [report, setReport] = useState(true);
@@ -167,7 +166,7 @@ export function Setup({ email }: { email: string }) {
               setError(true);
               return;
             }
-            update({ email: emailValue, reportOn: report, reportTime });
+            update({ email, reportOn: report, reportTime });
           }}
         >
           {mode === "create" ? (
@@ -184,7 +183,7 @@ export function Setup({ email }: { email: string }) {
           ) : null}
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">Email</span>
-            <input type="email" value={emailValue} readOnly className="h-12 w-full rounded-xl border border-line bg-paper px-3 text-base text-muted outline-none" />
+            <input type="email" value={email} readOnly className="h-12 w-full rounded-xl border border-line bg-paper px-3 text-base text-muted outline-none" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted">{t(lang, "enterId")}</span>
