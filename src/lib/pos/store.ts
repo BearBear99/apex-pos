@@ -59,8 +59,9 @@ export type PosState = {
   reprint: (id: string) => void;
   saveItem: (item: MenuItem, isNew: boolean) => void;
   deleteItem: (id: string) => void;
-  addCategory: (nameEn: string, nameZh: string) => void;
+  addCategory: (nameEn: string, nameZh: string, color: string) => void;
   renameCategory: (id: string, nameEn: string, nameZh: string) => void;
+  recolorCategory: (id: string, color: string) => void;
   moveTable: (id: string, x: number, y: number) => void;
   renameTable: (id: string, name: string) => void;
   addTable: () => void;
@@ -244,15 +245,13 @@ export const usePos = create<PosState>()(
           items: get().items.filter((i) => i.id !== id),
           cart: get().cart.filter((l) => l.itemId !== id),
         }),
-      addCategory: (nameEn, nameZh) => {
+      addCategory: (nameEn, nameZh, color) => {
         const name = nameEn.trim();
         if (!name) return;
-        const palette = ["#2563eb", "#0f766e", "#d97706", "#db2777", "#7c3aed"];
-        const color = palette[get().categories.length % palette.length] ?? "#2563eb";
         set({
           categories: [
             ...get().categories,
-            { id: crypto.randomUUID(), nameEn: name, nameZh: nameZh.trim() || name, color },
+            { id: crypto.randomUUID(), nameEn: name, nameZh: nameZh.trim() || name, color: color || "#2563eb" },
           ],
         });
       },
@@ -263,6 +262,10 @@ export const usePos = create<PosState>()(
           categories: get().categories.map((c) => (c.id === id ? { ...c, nameEn: en, nameZh: nameZh.trim() || en } : c)),
         });
       },
+      recolorCategory: (id, color) =>
+        set({
+          categories: get().categories.map((c) => (c.id === id ? { ...c, color } : c)),
+        }),
       moveTable: (id, x, y) =>
         set({
           tables: get().tables.map((tb) => (tb.id === id ? { ...tb, x, y } : tb)),

@@ -13,11 +13,15 @@ export function MenuView() {
   const deleteItem = usePos((s) => s.deleteItem);
   const addCategory = usePos((s) => s.addCategory);
   const renameCategory = usePos((s) => s.renameCategory);
+  const recolorCategory = usePos((s) => s.recolorCategory);
   const manager = staff?.role === "manager";
   const [editing, setEditing] = useState<MenuItem | "new" | null>(null);
   const [query, setQuery] = useState("");
   const [catEn, setCatEn] = useState("");
   const [catZh, setCatZh] = useState("");
+  const [catColor, setCatColor] = useState("#2563eb");
+  const [hueOpen, setHueOpen] = useState(false);
+  const presets = ["#2563eb", "#0f766e", "#d97706", "#db2777", "#7c3aed", "#0891b2", "#65a30d"];
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -63,36 +67,71 @@ export function MenuView() {
         </p>
       ) : (
         <form
-          className="mt-3 flex gap-2"
+          className="mt-3 flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            addCategory(catEn, catZh);
+            addCategory(catEn, catZh, catColor);
             setCatEn("");
             setCatZh("");
           }}
         >
-          <input
-            value={catEn}
-            onChange={(e) => setCatEn(e.target.value)}
-            placeholder={t(lang, "nameEn")}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-          />
-          <input
-            value={catZh}
-            onChange={(e) => setCatZh(e.target.value)}
-            placeholder={t(lang, "nameZh")}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
-          />
-          <button type="submit" className="h-11 shrink-0 rounded-xl border border-line bg-card px-3 text-sm font-semibold">
-            {t(lang, "newCategory")}
-          </button>
+          <div className="flex gap-2">
+            <input
+              value={catEn}
+              onChange={(e) => setCatEn(e.target.value)}
+              placeholder={t(lang, "nameEn")}
+              className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
+            />
+            <input
+              value={catZh}
+              onChange={(e) => setCatZh(e.target.value)}
+              placeholder={t(lang, "nameZh")}
+              className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-accent"
+            />
+            <button type="submit" className="h-11 shrink-0 rounded-xl border border-line bg-card px-3 text-sm font-semibold">
+              {t(lang, "newCategory")}
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            {presets.map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => setCatColor(color)}
+                className="size-7 rounded-full border-2"
+                style={{ background: color, borderColor: catColor === color ? "#0f172a" : "transparent" }}
+                aria-label={color}
+              />
+            ))}
+            <button
+              type="button"
+              onClick={() => setHueOpen((v) => !v)}
+              className="grid size-7 place-items-center rounded-full border border-line bg-card text-sm font-bold"
+            >
+              <Plus className="size-4" />
+            </button>
+            {hueOpen ? (
+              <input
+                type="color"
+                value={catColor}
+                onChange={(e) => setCatColor(e.target.value)}
+                className="h-7 w-10 cursor-pointer rounded border border-line bg-card"
+              />
+            ) : null}
+          </div>
         </form>
       )}
       {manager ? (
         <div className="mt-3 flex flex-wrap gap-2">
           {categories.map((cat) => (
             <label key={cat.id} className="flex items-center gap-1 rounded-full border border-line bg-card px-2 py-1 text-xs">
-              <span className="size-2.5 rounded-full" style={{ background: cat.color }} />
+              <input
+                type="color"
+                value={cat.color}
+                onChange={(e) => recolorCategory(cat.id, e.target.value)}
+                className="size-4 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                aria-label={cat.color}
+              />
               <input
                 defaultValue={catName(cat, lang)}
                 onBlur={(e) => {
