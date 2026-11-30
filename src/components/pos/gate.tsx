@@ -56,8 +56,7 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
       "set DIR=%USERPROFILE%\\ApexPOS",
       "mkdir \"%DIR%\" 2>nul",
       "curl -L -o \"%DIR%\\Apex-POS.ico\" https://apex-pos-six.vercel.app/Apex-POS.ico",
-      "powershell -NoProfile -Command \"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%USERPROFILE%\\Desktop\\Apex POS.lnk'); $s.TargetPath='msedge'; $s.Arguments='--app=https://apex-pos-six.vercel.app'; $s.IconLocation='%DIR%\\Apex-POS.ico'; $s.Save()\"",
-      "start \"\" \"%USERPROFILE%\\Desktop\\Apex POS.lnk\"",
+      "powershell -NoProfile -Command \"$desk = [Environment]::GetFolderPath('Desktop'); $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'Apex POS.lnk')); $s.TargetPath = 'msedge'; $s.Arguments = '--app=https://apex-pos-six.vercel.app'; $s.IconLocation = '%DIR%\\Apex-POS.ico'; $s.Save()\"",
     ].join("\r\n");
     const blob = new Blob([launcher], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
