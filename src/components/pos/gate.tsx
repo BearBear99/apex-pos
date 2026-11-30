@@ -56,7 +56,7 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
       "set DIR=%USERPROFILE%\\ApexPOS",
       "mkdir \"%DIR%\" 2>nul",
       "curl -L -o \"%DIR%\\Apex-POS.ico\" https://apex-pos-six.vercel.app/Apex-POS.ico",
-      "powershell -NoProfile -Command \"$desk = [Environment]::GetFolderPath('Desktop'); $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'Apex POS.lnk')); $s.TargetPath = 'msedge'; $s.Arguments = '--app=https://apex-pos-six.vercel.app'; $s.IconLocation = '%DIR%\\Apex-POS.ico'; $s.Save()\"",
+      "powershell -NoProfile -Command \"$desk = [Environment]::GetFolderPath('Desktop'); $edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; $chrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; $exe = if (Test-Path $edge) { $edge } else { $chrome }; $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'Apex POS.lnk')); $s.TargetPath = $exe; $s.Arguments = '--app=https://apex-pos-six.vercel.app'; $s.IconLocation = '%DIR%\\Apex-POS.ico'; $s.Save()\"",
     ].join("\r\n");
     const blob = new Blob([launcher], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
