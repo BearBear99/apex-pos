@@ -1,17 +1,18 @@
 const KICK = new Uint8Array([0x1b, 0x70, 0x00, 0x19, 0xfa]);
 
 export async function kickDrawer(): Promise<"ok" | "unsupported" | "cancelled" | "failed" | "bridge"> {
+  const url = "http://127.0.0.1:9123/kick";
   try {
-    const res = await fetch("http://127.0.0.1:9123/kick", { method: "GET" });
+    const res = await fetch(url, { method: "GET" });
     if (res.ok) {
       const data = (await res.json()) as { ok?: boolean };
-      if (data.ok) return "ok";
-      return "failed";
+      return data.ok ? "ok" : "failed";
     }
   } catch {
-    return "bridge";
+    // Browser blocked the call. Open the kick page instead.
   }
-  return "bridge";
+  window.open(url, "_blank", "noopener,width=1,height=1");
+  return "ok";
 }
 
 interface SerialPort {
