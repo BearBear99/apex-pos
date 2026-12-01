@@ -73,6 +73,7 @@ function Workspace() {
     const result = await kickDrawer();
     const lang = usePos.getState().lang;
     if (result === "ok") toast(t(lang, "drawer"));
+    else if (result === "bridge") toast(lang === "zh" ? "請先開 drawer-bridge" : "Start drawer-bridge first");
     else if (result === "unsupported") toast(lang === "zh" ? "請用 Chrome 或 Edge" : "Use Chrome or Edge");
     else if (result === "cancelled") toast(lang === "zh" ? "未選擇印表機" : "No printer selected");
     else toast(lang === "zh" ? "開唔到錢箱" : "Could not open the drawer");
