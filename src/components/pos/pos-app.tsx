@@ -10,6 +10,7 @@ import { OrderView, ReceiptSheet, Ticket } from "@/components/pos/counter";
 import { FloorView } from "@/components/pos/floor";
 import { BootScreen, Login, Setup, Welcome } from "@/components/pos/gate";
 import { SalesView } from "@/components/pos/insights";
+import { kickDrawer } from "@/lib/pos/drawer";
 
 export function PosApp() {
   const [ready, setReady] = useState(false);
