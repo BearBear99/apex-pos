@@ -66,6 +66,8 @@ while ($listener.IsListening) {
   $path = $ctx.Request.Url.AbsolutePath
   $ctx.Response.Headers.Add("Access-Control-Allow-Origin", "*")
   $ctx.Response.Headers.Add("Access-Control-Allow-Methods", "GET, OPTIONS")
+  $ctx.Response.Headers.Add("Access-Control-Allow-Private-Network", "true")
+  $ctx.Response.Headers.Add("Access-Control-Allow-Headers", "*")
   if ($ctx.Request.HttpMethod -eq "OPTIONS") {
     $ctx.Response.StatusCode = 204
     $ctx.Response.Close()
