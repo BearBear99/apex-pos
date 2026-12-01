@@ -72,6 +72,8 @@ function Workspace() {
     toast(t(usePos.getState().lang, "drawer"));
     window.setTimeout(() => setDrawer(false), 2200);
   }
+
+  function pay(method: "cash" | "card") {
     const sale = usePos.getState().checkout(method);
     if (!sale) return;
     setPayOpen(false);
@@ -97,7 +99,7 @@ function Workspace() {
       </main>
       {tab === "order" ? (
         <aside className="hidden w-80 shrink-0 border-l border-line lg:block">
-          <Ticket onCheckout={pay} />
+          <Ticket onCheckout={pay} onDrawer={openDrawer} />
         </aside>
       ) : null}
       <BottomNav tab={tab} setTab={setTab} lang={lang} />
