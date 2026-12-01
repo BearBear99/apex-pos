@@ -89,6 +89,7 @@ function Workspace() {
     if (mode === "ask") setAsk(sale);
     if (method === "cash") {
       setDrawer(true);
+      void kickDrawer();
       toast(t(usePos.getState().lang, "drawer"));
       window.setTimeout(() => setDrawer(false), 2200);
     }
