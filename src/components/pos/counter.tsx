@@ -242,7 +242,7 @@ function SizeSheet({ item, onClose }: { item: MenuItem; onClose: () => void }) {
   );
 }
 
-export function Ticket({ onCheckout }: { onCheckout: (method: "cash" | "card") => void }) {
+export function Ticket({ onCheckout, onDrawer }: { onCheckout: (method: "cash" | "card") => void; onDrawer: () => void }) {
   const lang = usePos((s) => s.lang);
   const cart = usePos((s) => s.cart);
   const changeQty = usePos((s) => s.changeQty);
@@ -310,6 +310,9 @@ export function Ticket({ onCheckout }: { onCheckout: (method: "cash" | "card") =
             {t(lang, "payCard")}
           </button>
         </div>
+        <button type="button" onClick={onDrawer} className="mt-2 h-10 w-full rounded-xl border border-line text-sm font-semibold text-muted">
+          {lang === "zh" ? "開錢箱" : "Open drawer"}
+        </button>
       </div>
     </div>
   );

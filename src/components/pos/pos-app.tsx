@@ -67,7 +67,11 @@ function Workspace() {
     return () => window.clearTimeout(timer);
   }, [ask]);
 
-  function pay(method: "cash" | "card") {
+  function openDrawer() {
+    setDrawer(true);
+    toast(t(usePos.getState().lang, "drawer"));
+    window.setTimeout(() => setDrawer(false), 2200);
+  }
     const sale = usePos.getState().checkout(method);
     if (!sale) return;
     setPayOpen(false);
@@ -100,7 +104,7 @@ function Workspace() {
       {payOpen ? (
         <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={() => setPayOpen(false)}>
           <div className="absolute inset-x-0 bottom-0 h-[82dvh] overflow-hidden rounded-t-3xl bg-card" onClick={(e) => e.stopPropagation()}>
-            <Ticket onCheckout={pay} />
+            <Ticket onCheckout={pay} onDrawer={openDrawer} />
           </div>
         </div>
       ) : null}
