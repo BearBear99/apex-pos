@@ -247,7 +247,29 @@ export function Ticket({ onCheckout, onDrawer }: { onCheckout: (method: "cash" |
   const cart = usePos((s) => s.cart);
   const changeQty = usePos((s) => s.changeQty);
   const removeLine = usePos((s) => s.removeLine);
+  const staff = usePos((s) => s.staff);
+  const sessionId = usePos((s) => s.sessionId);
+  const me = staff.find((s) => s.id === sessionId);
+  const [askPin, setAskPin] = useState(false);
+  const [pin, setPin] = useState("");
   const total = cart.reduce((s, l) => s + l.unit * l.qty, 0);
+
+  function open() {
+    if (me?.role === "manager") {
+      onDrawer();
+      return;
+    }
+    setAskPin(true);
+    setPin("");
+  }
+
+  function confirm() {
+    const ok = staff.some((s) => s.role === "manager" && s.pin === pin);
+    if (!ok) return;
+    setAskPin(false);
+    setPin("");
+    onDrawer();
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">
