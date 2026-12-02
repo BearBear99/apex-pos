@@ -84,28 +84,24 @@ function Workspace() {
     const mode = usePos.getState().printMode;
     if (mode === "always") {
       const s = usePos.getState();
-      const width = 32;
+      const width = 42;
       const pad = (left: string, right: string) => {
         const gap = Math.max(1, width - left.length - right.length);
         return left + " ".repeat(gap) + right;
       };
-      const center = (line: string) => {
-        const gap = Math.max(0, Math.floor((width - line.length) / 2));
-        return " ".repeat(gap) + line;
-      };
       const text = [
-        center(s.storeName.toUpperCase()),
-        center("TAX INVOICE"),
-        center(s.address),
+        s.storeName.toUpperCase(),
+        "TAX INVOICE",
+        s.address,
         "",
-        center(sale.service === "dine" ? "Dine In" : "Takeaway"),
-        sale.table ? center(`Table ${sale.table}`) : "",
+        sale.service === "dine" ? "Dine In" : "Takeaway",
+        sale.table ? `Table ${sale.table}` : "",
         "",
         `Cashier: ${sale.cashier}`,
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
         `Open at: ${new Date(sale.openedAt).toLocaleString()}`,
-        "-".repeat(width),
+        "=".repeat(width),
         ...sale.lines.map((line) => {
           const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`;
           return pad(left, (line.unit * line.qty).toFixed(2));
@@ -115,11 +111,11 @@ function Workspace() {
         pad("Tax:", "0.00"),
         pad("Total:", sale.total.toFixed(2)),
         pad(sale.method === "card" ? "Debit Card:" : "Cash:", sale.total.toFixed(2)),
-        "",
+        "=".repeat(width),
         `Printed at: ${new Date(sale.at).toLocaleString()}`,
         `Times of printing: ${sale.prints}`,
         "",
-        center("THANK YOU!"),
+        "THANK YOU!",
       ]
         .filter((line) => line !== "")
         .join("\n");

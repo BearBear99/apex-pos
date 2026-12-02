@@ -82,15 +82,16 @@ while ($listener.IsListening) {
   } elseif ($path -eq "/print") {
     $reader = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
     $text = $reader.ReadToEnd()
-    $init = [byte[]](0x1B, 0x40)
-    $left = [byte[]](0x1B, 0x61, 0x00)
+    $init = [byte[]](0x1B, 0x40, 0x1B, 0x61, 0x01, 0x1B, 0x45, 0x01)
+    $normal = [byte[]](0x1B, 0x45, 0x00)
     $cut = [byte[]](0x1D, 0x56, 0x00)
-    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($text + "`r`n`r`n`r`n`r`n`r`n")
-    $payload = New-Object byte[] ($init.Length + $left.Length + $bodyBytes.Length + $cut.Length)
+    $raw = $text + "`r`n`r`n`r`n`r`n`r`n"
+    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($raw)
+    $payload = New-Object byte[] ($init.Length + $bodyBytes.Length + $normal.Length + $cut.Length)
     [Array]::Copy($init, 0, $payload, 0, $init.Length)
-    [Array]::Copy($left, 0, $payload, $init.Length, $left.Length)
-    [Array]::Copy($bodyBytes, 0, $payload, $init.Length + $left.Length, $bodyBytes.Length)
-    [Array]::Copy($cut, 0, $payload, $init.Length + $left.Length + $bodyBytes.Length, $cut.Length)
+    [Array]::Copy($bodyBytes, 0, $payload, $init.Length, $bodyBytes.Length)
+    [Array]::Copy($normal, 0, $payload, $init.Length + $bodyBytes.Length, $normal.Length)
+    [Array]::Copy($cut, 0, $payload, $init.Length + $bodyBytes.Length + $normal.Length, $cut.Length)
     $ok = [RawPrinter]::Send($printer, $payload)
     $body = if ($ok) { '{"ok":true}' } else { '{"ok":false}' }
     $ctx.Response.StatusCode = 200
