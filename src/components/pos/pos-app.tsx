@@ -290,8 +290,13 @@ function SettingsView() {
             </label>
           </div>
         </div>
-        <div>
-          <span className="mb-1.5 block text-sm font-semibold text-muted">{lang === "zh" ? "收據" : "Receipt"}</span>
+        <a
+          href="/Install-Apex-Printer.bat"
+          download
+          className="flex h-12 items-center justify-center rounded-xl border border-line bg-card text-sm font-semibold"
+        >
+          {lang === "zh" ? "安裝印表機連接（一次）" : "Install printer link (once)"}
+        </a>
           <div className="grid grid-cols-3 gap-2">
             {(["off", "ask", "always"] as const).map((mode) => (
               <button
