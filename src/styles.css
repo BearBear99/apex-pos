@@ -60,12 +60,17 @@
   #receipt-print {
     position: absolute;
     inset: 0 auto auto 0;
-    width: 54mm;
+    width: 58mm;
     padding: 0;
     background: white;
     color: black;
-    font-size: 11px;
-    line-height: 1.3;
+    font-size: 12px;
+    line-height: 1.35;
     text-align: center;
+  }
+  #receipt-print .row {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
   }
 }
