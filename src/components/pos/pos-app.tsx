@@ -84,38 +84,37 @@ function Workspace() {
     const mode = usePos.getState().printMode;
     if (mode === "always") {
       const s = usePos.getState();
-      const width = 42;
+      const width = 32;
       const pad = (left: string, right: string) => {
         const gap = Math.max(1, width - left.length - right.length);
         return left + " ".repeat(gap) + right;
       };
       const text = [
-        s.storeName.toUpperCase(),
-        "TAX INVOICE",
-        s.address,
-        "",
-        sale.service === "dine" ? "Dine In" : "Takeaway",
-        sale.table ? `Table ${sale.table}` : "",
-        "",
+        "@@C@@" + s.storeName.toUpperCase(),
+        "@@C@@TAX INVOICE",
+        "@@C@@" + s.address,
+        "@@C@@" + (sale.service === "dine" ? "Dine In" : "Takeaway"),
+        sale.table ? "@@C@@Table " + sale.table : "",
+        "@@L@@",
         `Cashier: ${sale.cashier}`,
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
         `Open at: ${new Date(sale.openedAt).toLocaleString()}`,
-        "=".repeat(width),
+        "-".repeat(width),
         ...sale.lines.map((line) => {
           const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`;
-          return pad(left, (line.unit * line.qty).toFixed(2));
+          return pad(left.slice(0, width - 6), (line.unit * line.qty).toFixed(2));
         }),
         "-".repeat(width),
         pad("Subtotal:", sale.total.toFixed(2)),
         pad("Tax:", "0.00"),
         pad("Total:", sale.total.toFixed(2)),
-        pad(sale.method === "card" ? "Debit Card:" : "Cash:", sale.total.toFixed(2)),
-        "=".repeat(width),
-        `Printed at: ${new Date(sale.at).toLocaleString()}`,
-        `Times of printing: ${sale.prints}`,
+        pad(sale.method === "card" ? "Card:" : "Cash:", sale.total.toFixed(2)),
+        "-".repeat(width),
+        `Printed: ${new Date(sale.at).toLocaleString()}`,
+        `Times: ${sale.prints}`,
         "",
-        "THANK YOU!",
+        "@@C@@THANK YOU!",
       ]
         .filter((line) => line !== "")
         .join("\n");
