@@ -95,15 +95,26 @@ function Workspace() {
         `Cashier: ${sale.cashier}`,
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
-        "----------------",
-        ...sale.lines.map((line) => `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}  ${(line.unit * line.qty).toFixed(2)}`),
-        "----------------",
-        `Total: ${sale.total.toFixed(2)}`,
-        `${sale.method === "card" ? "Debit Card" : "Cash"}: ${sale.total.toFixed(2)}`,
+        `Open at: ${new Date(sale.openedAt).toLocaleString()}`,
+        "--------------------------------",
+        ...sale.lines.map((line) => {
+          const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`;
+          const right = (line.unit * line.qty).toFixed(2);
+          const gap = Math.max(1, 32 - left.length - right.length);
+          return left + " ".repeat(gap) + right;
+        }),
+        "--------------------------------",
+        `Subtotal:${" ".repeat(20)}${sale.total.toFixed(2)}`,
+        `Tax:${" ".repeat(25)}0.00`,
+        `Total:${" ".repeat(23)}${sale.total.toFixed(2)}`,
+        `${sale.method === "card" ? "Debit Card" : "Cash"}:${" ".repeat(20)}${sale.total.toFixed(2)}`,
+        "",
+        `Printed at: ${new Date(sale.at).toLocaleString()}`,
+        `Times of printing: ${sale.prints}`,
         "",
         "THANK YOU!",
       ]
-        .filter(Boolean)
+        .filter((line) => line !== "")
         .join("\n");
       void printReceipt(text);
     }
