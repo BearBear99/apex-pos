@@ -82,30 +82,13 @@ while ($listener.IsListening) {
   } elseif ($path -eq "/print") {
     $reader = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
     $text = $reader.ReadToEnd()
-    $init = [byte[]](0x1B, 0x40)
-    $center = [byte[]](0x1B, 0x61, 0x01)
-    $left = [byte[]](0x1B, 0x61, 0x00)
+    $init = [byte[]](0x1B, 0x40, 0x1B, 0x61, 0x00)
     $cut = [byte[]](0x1D, 0x56, 0x00)
-    $lines = $text -split "`n"
-    $ms = New-Object IO.MemoryStream
-    $ms.Write($init, 0, $init.Length)
-    foreach ($line in $lines) {
-      $clean = $line.TrimEnd("`r")
-      if ($clean.StartsWith("@@C@@")) {
-        $ms.Write($center, 0, $center.Length)
-        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($clean.Substring(5) + "`r`n")
-        $ms.Write($bytes, 0, $bytes.Length)
-      } elseif ($clean.StartsWith("@@L@@")) {
-        $ms.Write($left, 0, $left.Length)
-      } else {
-        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($clean + "`r`n")
-        $ms.Write($bytes, 0, $bytes.Length)
-      }
-    }
-    $feed = [Text.Encoding]::ASCII.GetBytes("`r`n`r`n`r`n`r`n")
-    $ms.Write($feed, 0, $feed.Length)
-    $ms.Write($cut, 0, $cut.Length)
-    $payload = $ms.ToArray()
+    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($text + "`r`n`r`n`r`n`r`n`r`n")
+    $payload = New-Object byte[] ($init.Length + $bodyBytes.Length + $cut.Length)
+    [Array]::Copy($init, 0, $payload, 0, $init.Length)
+    [Array]::Copy($bodyBytes, 0, $payload, $init.Length, $bodyBytes.Length)
+    [Array]::Copy($cut, 0, $payload, $init.Length + $bodyBytes.Length, $cut.Length)
     $ok = [RawPrinter]::Send($printer, $payload)
     $body = if ($ok) { '{"ok":true}' } else { '{"ok":false}' }
     $ctx.Response.StatusCode = 200

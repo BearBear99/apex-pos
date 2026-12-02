@@ -85,25 +85,30 @@ function Workspace() {
     if (mode === "always") {
       const s = usePos.getState();
       const width = 32;
+      const center = (line: string) => {
+        const gap = Math.max(0, Math.floor((width - line.length) / 2));
+        return " ".repeat(gap) + line;
+      };
       const pad = (left: string, right: string) => {
         const gap = Math.max(1, width - left.length - right.length);
         return left + " ".repeat(gap) + right;
       };
       const text = [
-        "@@C@@" + s.storeName.toUpperCase(),
-        "@@C@@TAX INVOICE",
-        "@@C@@" + s.address,
-        "@@C@@" + (sale.service === "dine" ? "Dine In" : "Takeaway"),
-        sale.table ? "@@C@@Table " + sale.table : "",
-        "@@L@@",
+        center(s.storeName.toUpperCase()),
+        center("TAX INVOICE"),
+        center(s.address),
+        "",
+        center(sale.service === "dine" ? "Dine In" : "Takeaway"),
+        sale.table ? center(`Table ${sale.table}`) : "",
+        "",
         `Cashier: ${sale.cashier}`,
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
-        `Open at: ${new Date(sale.openedAt).toLocaleString()}`,
+        `Open: ${new Date(sale.openedAt).toLocaleString()}`,
         "-".repeat(width),
         ...sale.lines.map((line) => {
-          const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`;
-          return pad(left.slice(0, width - 6), (line.unit * line.qty).toFixed(2));
+          const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`.slice(0, width - 6);
+          return pad(left, (line.unit * line.qty).toFixed(2));
         }),
         "-".repeat(width),
         pad("Subtotal:", sale.total.toFixed(2)),
@@ -113,7 +118,7 @@ function Workspace() {
         "-".repeat(width),
         `Printed: ${new Date(sale.at).toLocaleString()}`,
         "",
-        "@@C@@THANK YOU!",
+        center("THANK YOU!"),
       ]
         .filter((line) => line !== "")
         .join("\n");
