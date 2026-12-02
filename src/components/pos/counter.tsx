@@ -425,9 +425,37 @@ export function ReceiptSheet({
         <div className="mt-3 grid grid-cols-2 gap-2 print:hidden">
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               reprint(live.id);
-              window.print();
+              const text = [
+                storeName.toUpperCase(),
+                "TAX INVOICE",
+                address,
+                "",
+                live.service === "dine" ? "Dine In" : "Takeaway",
+                live.table ? `Table ${live.table}` : "",
+                "",
+                `${t(lang, "cashier")}: ${live.cashier}`,
+                `${t(lang, "serial")}: ${String(live.serial).padStart(9, "0")}`,
+                `${t(lang, "chk")}: ${live.chk}`,
+                `${t(lang, "opened")}: ${formatStamp(live.openedAt)}`,
+                "----------------",
+                ...live.lines.map((line) => `${line.qty} ${line.size ? line.size + " " : ""}${itemName(line, lang)}  ${money(line.unit * line.qty)}`),
+                "----------------",
+                `${t(lang, "subtotal")}: ${money(live.total)}`,
+                `${t(lang, "tax")}: 0.00`,
+                `${t(lang, "total")}: ${money(live.total)}`,
+                `${live.method === "card" ? "Debit Card" : "Cash"}: ${money(live.total)}`,
+                "",
+                `${t(lang, "printed")}: ${formatStamp(live.at)}`,
+                `${t(lang, "times")}: ${live.prints}`,
+                "",
+                t(lang, "thanks"),
+              ]
+                .filter(Boolean)
+                .join("\n");
+              const ok = await printReceipt(text);
+              if (!ok) window.print();
             }}
             className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-card text-sm font-semibold"
           >

@@ -79,6 +79,23 @@ while ($listener.IsListening) {
     $ctx.Response.StatusCode = 200
     $bytes = [Text.Encoding]::UTF8.GetBytes($body)
     $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+  } elseif ($path -eq "/print") {
+    $reader = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
+    $text = $reader.ReadToEnd()
+    $init = [byte[]](0x1B, 0x40)
+    $center = [byte[]](0x1B, 0x61, 0x01)
+    $cut = [byte[]](0x1D, 0x56, 0x00)
+    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($text + "`r`n`r`n`r`n")
+    $payload = New-Object byte[] ($init.Length + $center.Length + $bodyBytes.Length + $cut.Length)
+    [Array]::Copy($init, 0, $payload, 0, $init.Length)
+    [Array]::Copy($center, 0, $payload, $init.Length, $center.Length)
+    [Array]::Copy($bodyBytes, 0, $payload, $init.Length + $center.Length, $bodyBytes.Length)
+    [Array]::Copy($cut, 0, $payload, $init.Length + $center.Length + $bodyBytes.Length, $cut.Length)
+    $ok = [RawPrinter]::Send($printer, $payload)
+    $body = if ($ok) { '{"ok":true}' } else { '{"ok":false}' }
+    $ctx.Response.StatusCode = 200
+    $out = [Text.Encoding]::UTF8.GetBytes($body)
+    $ctx.Response.OutputStream.Write($out, 0, $out.Length)
   } else {
     $ctx.Response.StatusCode = 404
   }
