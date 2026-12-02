@@ -96,7 +96,7 @@ function Workspace() {
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
         "----------------",
-        ...sale.lines.map((line) => `${line.qty} ${line.size ? line.size + " " : ""}${line.name}  ${(line.unit * line.qty).toFixed(2)}`),
+        ...sale.lines.map((line) => `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}  ${(line.unit * line.qty).toFixed(2)}`),
         "----------------",
         `Total: ${sale.total.toFixed(2)}`,
         `${sale.method === "card" ? "Debit Card" : "Cash"}: ${sale.total.toFixed(2)}`,
