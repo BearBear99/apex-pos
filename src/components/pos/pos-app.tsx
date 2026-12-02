@@ -84,35 +84,42 @@ function Workspace() {
     const mode = usePos.getState().printMode;
     if (mode === "always") {
       const s = usePos.getState();
+      const width = 32;
+      const pad = (left: string, right: string) => {
+        const gap = Math.max(1, width - left.length - right.length);
+        return left + " ".repeat(gap) + right;
+      };
+      const center = (line: string) => {
+        const gap = Math.max(0, Math.floor((width - line.length) / 2));
+        return " ".repeat(gap) + line;
+      };
       const text = [
-        s.storeName.toUpperCase(),
-        "TAX INVOICE",
-        s.address,
+        center(s.storeName.toUpperCase()),
+        center("TAX INVOICE"),
+        center(s.address),
         "",
-        sale.service === "dine" ? "Dine In" : "Takeaway",
-        sale.table ? `Table ${sale.table}` : "",
+        center(sale.service === "dine" ? "Dine In" : "Takeaway"),
+        sale.table ? center(`Table ${sale.table}`) : "",
         "",
         `Cashier: ${sale.cashier}`,
         `Serial: ${String(sale.serial).padStart(9, "0")}`,
         `CHK: ${sale.chk}`,
         `Open at: ${new Date(sale.openedAt).toLocaleString()}`,
-        "--------------------------------",
+        "-".repeat(width),
         ...sale.lines.map((line) => {
           const left = `${line.qty} ${line.size ? line.size + " " : ""}${line.nameEn}`;
-          const right = (line.unit * line.qty).toFixed(2);
-          const gap = Math.max(1, 32 - left.length - right.length);
-          return left + " ".repeat(gap) + right;
+          return pad(left, (line.unit * line.qty).toFixed(2));
         }),
-        "--------------------------------",
-        `Subtotal:${" ".repeat(20)}${sale.total.toFixed(2)}`,
-        `Tax:${" ".repeat(25)}0.00`,
-        `Total:${" ".repeat(23)}${sale.total.toFixed(2)}`,
-        `${sale.method === "card" ? "Debit Card" : "Cash"}:${" ".repeat(20)}${sale.total.toFixed(2)}`,
+        "-".repeat(width),
+        pad("Subtotal:", sale.total.toFixed(2)),
+        pad("Tax:", "0.00"),
+        pad("Total:", sale.total.toFixed(2)),
+        pad(sale.method === "card" ? "Debit Card:" : "Cash:", sale.total.toFixed(2)),
         "",
         `Printed at: ${new Date(sale.at).toLocaleString()}`,
         `Times of printing: ${sale.prints}`,
         "",
-        "THANK YOU!",
+        center("THANK YOU!"),
       ]
         .filter((line) => line !== "")
         .join("\n");
