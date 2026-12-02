@@ -10,7 +10,7 @@ import { OrderView, ReceiptSheet, Ticket } from "@/components/pos/counter";
 import { FloorView } from "@/components/pos/floor";
 import { BootScreen, Login, Setup, Welcome } from "@/components/pos/gate";
 import { SalesView } from "@/components/pos/insights";
-import { kickDrawer } from "@/lib/pos/drawer";
+import { kickDrawer, printReceipt } from "@/lib/pos/drawer";
 
 export function PosApp() {
   const [ready, setReady] = useState(false);
@@ -82,7 +82,31 @@ function Workspace() {
     if (!sale) return;
     setPayOpen(false);
     const mode = usePos.getState().printMode;
-    if (mode === "always") setReceipt(sale);
+    if (mode === "always") {
+      const s = usePos.getState();
+      const text = [
+        s.storeName.toUpperCase(),
+        "TAX INVOICE",
+        s.address,
+        "",
+        sale.service === "dine" ? "Dine In" : "Takeaway",
+        sale.table ? `Table ${sale.table}` : "",
+        "",
+        `Cashier: ${sale.cashier}`,
+        `Serial: ${String(sale.serial).padStart(9, "0")}`,
+        `CHK: ${sale.chk}`,
+        "----------------",
+        ...sale.lines.map((line) => `${line.qty} ${line.size ? line.size + " " : ""}${line.name}  ${(line.unit * line.qty).toFixed(2)}`),
+        "----------------",
+        `Total: ${sale.total.toFixed(2)}`,
+        `${sale.method === "card" ? "Debit Card" : "Cash"}: ${sale.total.toFixed(2)}`,
+        "",
+        "THANK YOU!",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      void printReceipt(text);
+    }
     if (mode === "ask") setAsk(sale);
     if (method === "cash") {
       setDrawer(true);
