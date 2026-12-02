@@ -297,6 +297,8 @@ function SettingsView() {
         >
           {lang === "zh" ? "安裝印表機連接（一次）" : "Install printer link (once)"}
         </a>
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold text-muted">{lang === "zh" ? "收據" : "Receipt"}</span>
           <div className="grid grid-cols-3 gap-2">
             {(["off", "ask", "always"] as const).map((mode) => (
               <button
