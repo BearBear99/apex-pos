@@ -112,7 +112,6 @@ function Workspace() {
         pad(sale.method === "card" ? "Card:" : "Cash:", sale.total.toFixed(2)),
         "-".repeat(width),
         `Printed: ${new Date(sale.at).toLocaleString()}`,
-        `Times: ${sale.prints}`,
         "",
         "@@C@@THANK YOU!",
       ]

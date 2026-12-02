@@ -90,14 +90,15 @@ while ($listener.IsListening) {
     $ms = New-Object IO.MemoryStream
     $ms.Write($init, 0, $init.Length)
     foreach ($line in $lines) {
-      if ($line.StartsWith("@@C@@")) {
+      $clean = $line.TrimEnd("`r")
+      if ($clean.StartsWith("@@C@@")) {
         $ms.Write($center, 0, $center.Length)
-        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($line.Substring(5) + "`r`n")
+        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($clean.Substring(5) + "`r`n")
         $ms.Write($bytes, 0, $bytes.Length)
-      } elseif ($line.StartsWith("@@L@@")) {
+      } elseif ($clean.StartsWith("@@L@@")) {
         $ms.Write($left, 0, $left.Length)
       } else {
-        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($line + "`r`n")
+        $bytes = [Text.Encoding]::GetEncoding(936).GetBytes($clean + "`r`n")
         $ms.Write($bytes, 0, $bytes.Length)
       }
     }

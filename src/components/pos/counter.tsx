@@ -418,9 +418,6 @@ export function ReceiptSheet({
           <p>
             {t(lang, "printed")}: {formatStamp(live.at)}
           </p>
-          <p>
-            {t(lang, "times")}: {live.prints}
-          </p>
           <p className="mt-2 text-center font-bold">{t(lang, "thanks")}</p>
         </article>
         <div className="mt-3 grid grid-cols-2 gap-2 print:hidden">
