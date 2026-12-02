@@ -106,6 +106,13 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
           <Download className="size-4" />
           {lang === "zh" ? "下載 App" : "Download app"}
         </button>
+        <a
+          href="/Install-Apex-Printer.bat"
+          download
+          className="mt-2 text-sm font-semibold text-accent underline"
+        >
+          {lang === "zh" ? "安裝印表機連接（一次）" : "Install printer link (once)"}
+        </a>
         {hint ? <p className="mt-2 max-w-xs text-xs text-muted">{hint}</p> : null}
       </div>
       <p className="relative text-center text-xs font-semibold tracking-widest text-muted uppercase">{t(lang, "footer")}</p>
