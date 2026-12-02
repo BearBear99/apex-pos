@@ -85,7 +85,7 @@ while ($listener.IsListening) {
     $init = [byte[]](0x1B, 0x40)
     $center = [byte[]](0x1B, 0x61, 0x01)
     $cut = [byte[]](0x1D, 0x56, 0x00)
-    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($text + "`r`n`r`n`r`n")
+    $bodyBytes = [Text.Encoding]::GetEncoding(936).GetBytes($text + "`r`n`r`n`r`n`r`n")
     $payload = New-Object byte[] ($init.Length + $center.Length + $bodyBytes.Length + $cut.Length)
     [Array]::Copy($init, 0, $payload, 0, $init.Length)
     [Array]::Copy($center, 0, $payload, $init.Length, $center.Length)
