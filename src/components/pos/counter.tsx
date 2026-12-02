@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Clock, Minus, Plus, Printer, Trash2 } from "lucide-react";
+import { printReceipt } from "@/lib/pos/drawer";
 import { cn } from "@/lib/cn";
 import { catName, formatStamp, itemName, money, sizedPrice, t, type MenuItem, type Sale, type Size } from "@/lib/pos/model";
 import { usePos } from "@/lib/pos/store";

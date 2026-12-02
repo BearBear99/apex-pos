@@ -16,6 +16,7 @@ export async function printReceipt(text: string): Promise<boolean> {
   }
   return false;
 }
+export async function kickDrawer(): Promise<"ok" | "failed"> {
   const url = "http://127.0.0.1:9123/kick";
   try {
     const res = await fetch(url, { method: "GET" });
