@@ -107,7 +107,7 @@ export function Welcome({ onNext }: { onNext: (mode: "create" | "login") => void
           {lang === "zh" ? "下載 App" : "Download app"}
         </button>
         <a
-          href="/Install-Apex-Printer.bat"
+          href="/Install-Apex-Printer.txt"
           download
           className="mt-2 text-sm font-semibold text-accent underline"
         >

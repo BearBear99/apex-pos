@@ -308,7 +308,7 @@ function SettingsView() {
           </div>
         </div>
         <a
-          href="/Install-Apex-Printer.bat"
+          href="/Install-Apex-Printer.txt"
           download
           className="flex h-12 items-center justify-center rounded-xl border border-line bg-card text-sm font-semibold"
         >
